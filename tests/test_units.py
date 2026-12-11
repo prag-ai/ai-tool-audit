@@ -64,7 +64,7 @@ def test_literal_secret(name, value, secret):
 
 
 def test_mask_and_path(tmp_path):
-    assert mask("sk-abcdef123") == "sk-a…(가림)"
+    assert mask("sk-abcdef123") == "sk-a…(masked)" and mask("sk-abcdef123").render("ko") == "sk-a…(가림)"
     assert display_path(tmp_path / "x/y", tmp_path) == "~/x/y"
 
 

@@ -17,6 +17,7 @@ from . import __version__
 from . import baseline as bl
 from .discover import discover_all
 from .engine import load_incidents, load_rules, run_all
+from .i18n import available, parse_lang
 from .model import Context
 from .report import terminal
 
@@ -30,10 +31,10 @@ INSTRUCTIONS = (
     "Start with the `scan` tool. Use `explain_rule` for one rule's details and `list_files` to show what will be read."
 )
 
-LANG = {"type": "string", "enum": ["auto", "ko", "en"], "default": "auto",
-        "description": "Output language. auto follows the system language. / 출력 언어"}
+LANG = {"type": "string", "enum": ["auto", *available()], "default": "auto",
+        "description": "Output language: a language code, or auto (AI_TOOL_AUDIT_LANG, then the system language, then English)."}
 REPOS = {"type": "array", "items": {"type": "string"},
-         "description": "Repository folders to include (their .claude, .vscode, .cursor, .mcp.json etc.). / 함께 점검할 저장소 폴더"}
+         "description": "Repository folders to include (their .claude, .vscode, .cursor, .mcp.json etc.)."}
 
 TOOLS = [
     {"name": "scan",
@@ -42,28 +43,28 @@ TOOLS = [
                     "matters, how to fix, and the public incident behind each rule. Read-only, no network.",
      "inputSchema": {"type": "object", "properties": {
          "repos": REPOS,
-         "enterprise": {"type": "boolean", "default": False, "description": "Also check managed-policy rules. / 기업 관리 정책 규칙도 점검"},
+         "enterprise": {"type": "boolean", "default": False, "description": "Also check managed-policy rules."},
          "lang": LANG}},
-     "annotations": {"readOnlyHint": True, "openWorldHint": False}},
+     "annotations": {"readOnlyHint": True, "destructiveHint": False, "idempotentHint": True, "openWorldHint": False}},
     {"name": "explain_rule",
      "title": "Explain a rule",
      "description": "Explain one rule by ID (e.g. CC-PERM-001): why it is risky, how to fix it, related incidents and docs. "
                     "Without an ID, list all rules.",
      "inputSchema": {"type": "object", "properties": {
-         "rule_id": {"type": "string", "description": "Rule ID. Omit to list all rules. / 규칙 ID"},
+         "rule_id": {"type": "string", "description": "Rule ID. Omit to list all rules."},
          "lang": LANG}},
-     "annotations": {"readOnlyHint": True, "openWorldHint": False}},
+     "annotations": {"readOnlyHint": True, "destructiveHint": False, "idempotentHint": True, "openWorldHint": False}},
     {"name": "list_files",
      "title": "List files that would be read",
      "description": "List the configuration files a scan would read, without opening any of them.",
      "inputSchema": {"type": "object", "properties": {"repos": REPOS, "lang": LANG}},
-     "annotations": {"readOnlyHint": True, "openWorldHint": False}},
+     "annotations": {"readOnlyHint": True, "destructiveHint": False, "idempotentHint": True, "openWorldHint": False}},
     {"name": "baseline_diff",
      "title": "Find changed MCP servers",
      "description": "Compare the registered MCP servers with the saved baseline and report servers that were added, "
                     "changed or removed since then (e.g. a server slipped in by a malicious package).",
      "inputSchema": {"type": "object", "properties": {"repos": REPOS, "lang": LANG}},
-     "annotations": {"readOnlyHint": True, "openWorldHint": False}},
+     "annotations": {"readOnlyHint": True, "destructiveHint": False, "idempotentHint": True, "openWorldHint": False}},
     {"name": "baseline_save",
      "title": "Save MCP server baseline",
      "description": "Save the current MCP server list as the baseline (~/.ai-tool-audit/baseline.json). Only command, "
@@ -83,10 +84,10 @@ def _repos(args: dict) -> list[str]:
 
 
 def _lang(args: dict) -> str:
-    v = args.get("lang", "auto")
-    if v not in ("auto", "ko", "en"):
-        raise ValueError("lang must be auto, ko or en")
-    return v
+    try:
+        return parse_lang(args.get("lang", "auto"))
+    except ValueError:
+        raise ValueError(f"lang must be one of: auto, {', '.join(available())}") from None
 
 
 def _cli_text(fn, **ns) -> str:

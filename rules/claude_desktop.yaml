@@ -3,11 +3,11 @@
 rules:
   - id: CD-MGMT-001
     tool: claude-desktop
-    title: Claude Desktop 기업 정책이 없거나 확장으로 로컬 MCP를 열 수 있음
-    severity: 중간
-    status: 검토필요
+    title: No Claude Desktop enterprise policy, or extensions can still open local MCP
+    severity: medium
+    status: review
     enterprise: true
     detect: {type: check, name: cd_policy_missing}
-    why: 정책이 없으면 로컬 MCP·데스크톱 확장·Claude Code가 모두 켜진 기본값이다. 로컬 MCP만 꺼도 데스크톱 확장으로 로컬 서버를 실행할 수 있다. 정책 파일 경로는 제3자 배포 문서 기준이라 확인이 필요하다.
-    fix: 관리 프로파일(macOS)·레지스트리(Windows)로 isLocalDevMcpEnabled와 isDesktopExtensionEnabled를 함께 정한다.
+    why: Without a policy, local MCP, desktop extensions and Claude Code are all on by default. Turning off local MCP alone still lets desktop extensions run local servers. The policy file paths come from third-party deployment docs and need confirmation.
+    fix: Set isLocalDevMcpEnabled and isDesktopExtensionEnabled together via a managed profile (macOS) or the registry (Windows).
     refs: [https://support.claude.com/en/articles/12622667-enterprise-configuration-for-claude-desktop]

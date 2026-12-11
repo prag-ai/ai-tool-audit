@@ -44,6 +44,11 @@ def test_handshake_and_list():
     names = {t["name"] for t in r[1]["result"]["tools"]}
     assert names == {"scan", "explain_rule", "list_files", "baseline_diff", "baseline_save"}
     assert r[2]["result"] == {}
+    # 도구 설명은 영어만, lang 값은 실린 언어 팩 전부
+    assert not re.search(r"[가-힣]", json.dumps(r[1]["result"]["tools"], ensure_ascii=False))
+    for t in r[1]["result"]["tools"]:
+        assert t["inputSchema"]["properties"]["lang"]["enum"] == ["auto", "en", "ko"]
+        assert set(t["annotations"]) == {"readOnlyHint", "destructiveHint", "idempotentHint", "openWorldHint"}
 
 
 def test_unknown_version_falls_back():
@@ -58,7 +63,9 @@ def test_errors():
     mcp_server.serve(io.StringIO("{not json\n"), out)
     assert json.loads(out.getvalue())["error"]["code"] == -32700
     assert call("nope")["error"]["code"] == -32602
-    assert call("scan", {"lang": "fr"})["result"]["isError"] is True
+    bad = call("scan", {"lang": "fr"})["result"]
+    assert bad["isError"] is True and "auto, en, ko" in bad["content"][0]["text"]      # 없는 언어는 쓸 수 있는 값을 알려 준다
+    assert call("explain_rule", {"lang": 5})["result"]["isError"] is True
 
 
 def test_scan_masks_secrets(env):
@@ -68,6 +75,8 @@ def test_scan_masks_secrets(env):
     assert res["isError"] is False and "CC-PERM" in text
     assert GH_TOKEN not in text and AWS_KEY not in text and str(home) not in text
     assert not re.search(r"[가-힣]", text)                          # 영어 출력에 한국어가 섞이지 않는다
+    ko = call("scan", {"lang": "ko"})["result"]["content"][0]["text"]
+    assert "■ 결과" in ko and "…(가림)" in ko and GH_TOKEN not in ko and AWS_KEY not in ko and str(home) not in ko
 
 
 def test_explain_and_files(env):

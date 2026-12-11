@@ -11,7 +11,7 @@ from ..engine import finding, resolve, short
 from ..jsonc import escape_pointer_token
 from ..model import ConfigDoc, Context
 from ..redact import find_known_tokens, is_literal_secret, mask, redact_url
-from ..i18n import L
+from ..i18n import L, cat, join
 from . import versions
 
 CHECKS = {}
@@ -60,17 +60,18 @@ def mcp_literal_secret(rule, ctx):
                 if is_literal_secret(k, v):
                     p = f"{ptr}/{fld}/{escape_pointer_token(k)}"
                     kinds = sorted({kind for kind, _ in find_known_tokens(v)})
-                    kinds_en = sorted({KIND_EN.get(kind, kind) for kind in kinds})
-                    mk = mask(v)
-                    out.append(finding(rule, tool=doc.tool, path=doc.path, line=doc.line_of(p), pointer=p,
-                                       evidence=L(f"서버 {name}: {k} = {mk}" + (f" [{', '.join(kinds)} 형식]" if kinds else ""),
-                                                  f"server {name}: {k} = {mk.en}" + (f" [{', '.join(kinds_en)} format]" if kinds else ""))))
+                    if kinds:
+                        ev = L("server {name}: {key} = {value} [{kinds} format]", name=name, key=k, value=mask(v),
+                               kinds=join(", ", kinds))
+                    else:
+                        ev = L("server {name}: {key} = {value}", name=name, key=k, value=mask(v))
+                    out.append(finding(rule, tool=doc.tool, path=doc.path, line=doc.line_of(p), pointer=p, evidence=ev))
         for blk, key in (("oauth", "client_secret"), ("auth", "CLIENT_SECRET")):
             b = srv.get(blk)
             if isinstance(b, dict) and is_literal_secret("client_secret", b.get(key)):
                 p = f"{ptr}/{blk}/{key}"
                 out.append(finding(rule, tool=doc.tool, path=doc.path, line=doc.line_of(p), pointer=p,
-                                   evidence=L(f"서버 {name}: {key} = {mask(b[key])}", f"server {name}: {key} = {mask(b[key]).en}")))
+                                   evidence=L("server {name}: {key} = {value}", name=name, key=key, value=mask(b[key]))))
     return out
 
 
@@ -127,7 +128,8 @@ def mcp_unpinned(rule, ctx):
         if pkg and not _is_pinned(pkg, eco):
             p = f"{ptr}/args"
             out.append(finding(rule, tool=doc.tool, path=doc.path, line=doc.line_of(p), pointer=p,
-                               evidence=L(f"서버 {name}: {Path(cmd).name} {pkg} (버전 미고정)", f"server {name}: {Path(cmd).name} {pkg} (version not pinned)")))
+                               evidence=L("server {name}: {runner} {package} (version not pinned)",
+                                          name=name, runner=Path(cmd).name, package=pkg)))
     return out
 
 
@@ -142,7 +144,7 @@ def mcp_plain_http(rule, ctx):
         if isinstance(url, str) and url.lower().startswith("http://") and not LOCAL_HOSTS.match(url):
             p = f"{ptr}/{key}"
             out.append(finding(rule, tool=doc.tool, path=doc.path, line=doc.line_of(p), pointer=p,
-                               evidence=L(f"서버 {name}: {short(redact_url(url), 60)}", f"server {name}: {short(redact_url(url), 60)}")))
+                               evidence=L("server {name}: {how}", name=name, how=short(redact_url(url), 60))))
     return out
 
 
@@ -164,10 +166,10 @@ def cc_env_secret(rule, ctx):
         for k, v in env.items():
             if is_literal_secret(k, v):
                 p = f"/env/{escape_pointer_token(k)}"
-                sev = "높음" if d.layer in ("project",) else rule["severity"]
+                sev = "high" if d.layer in ("project",) else rule["severity"]
                 out.append(finding(rule, path=d.path, line=d.line_of(p), pointer=p,
-                                   evidence=L(f"{k} = {mask(v)}", f"{k} = {mask(v).en}"), severity=sev,
-                                   note=L("저장소에 커밋되는 파일입니다", "This file is committed to the repository") if d.layer == "project" else None))
+                                   evidence=cat(k, " = ", mask(v)), severity=sev,
+                                   note=L("This file is committed to the repository") if d.layer == "project" else None))
     return out
 
 
@@ -181,16 +183,15 @@ def cc_project_bypass(rule, ctx):
             continue
         p = "/permissions/defaultMode"
         if ver and versions.ge(ver, "2.1.257"):
-            sev, note = "낮음", L(f"설치 버전 {ver}에서는 프로젝트·로컬 파일의 이 값이 효력이 없습니다. 다른 도구나 옛 버전이 읽을 수 있어 지우는 것을 권장합니다.",
-                                f"In the installed version {ver} this value has no effect in project/local files. Other tools or older versions may still read it, so remove it.")
+            sev, note = "low", L("In the installed version {ver} this value has no effect in project/local files. "
+                                 "Other tools or older versions may still read it, so remove it.", ver=ver)
         elif ver and versions.lt(ver, "2.1.53"):
-            sev, note = "높음", L(f"설치 버전 {ver}은 이 값이 있으면 신뢰 대화상자도 생략됩니다(CVE-2026-33068, 2.1.53에서 수정).",
-                                f"Installed version {ver} also skips the trust dialog when this value is present (CVE-2026-33068, fixed in 2.1.53).")
+            sev, note = "high", L("Installed version {ver} also skips the trust dialog when this value is present "
+                                  "(CVE-2026-33068, fixed in 2.1.53).", ver=ver)
         elif ver:
-            sev, note = "높음", L(f"설치 버전 {ver}에서는 프로젝트 파일의 이 값이 적용됩니다(2.1.257부터 무시).",
-                                f"In installed version {ver} this value in a project file takes effect (ignored from 2.1.257).")
+            sev, note = "high", L("In installed version {ver} this value in a project file takes effect (ignored from 2.1.257).", ver=ver)
         else:
-            sev, note = "중간", L("설치 버전을 알 수 없어 효력 여부를 판정하지 못했습니다.", "The installed version is unknown, so whether this value takes effect could not be determined.")
+            sev, note = "medium", L("The installed version is unknown, so whether this value takes effect could not be determined.")
         out.append(finding(rule, path=d.path, line=d.line_of(p), pointer=p,
                            evidence="defaultMode = bypassPermissions", severity=sev, note=note))
     return out
@@ -206,7 +207,7 @@ def cc_http_hook(rule, ctx):
         for ptr, h in resolve(d.data, "/hooks/*/*/hooks/*"):
             if isinstance(h, dict) and h.get("type") == "http":
                 out.append(finding(rule, path=d.path, line=d.line_of(ptr), pointer=ptr,
-                                   evidence=L(f"http 훅 → {short(redact_url(h.get('url', '?')), 50)}", f"http hook → {short(redact_url(h.get('url', '?')), 50)}")))
+                                   evidence=L("http hook → {url}", url=short(redact_url(h.get('url', '?')), 50))))
     return out
 
 
@@ -220,14 +221,14 @@ def cc_managed_missing(rule, ctx):
             "allowManagedMcpServersOnly": lambda m: m.get("allowManagedMcpServersOnly") is True}
     if not managed:
         from ..discover.claude_code import managed_dir
-        return [finding(rule, path=managed_dir(ctx) / "managed-settings.json", evidence=L("관리 설정 파일 없음", "no managed settings file"))]
+        return [finding(rule, path=managed_dir(ctx) / "managed-settings.json", evidence=L("no managed settings file"))]
     merged = {}
     for d in managed:
         merged.update(d.data)
     missing = [k for k, ok in want.items() if not ok(merged)]
     if not missing:
         return []
-    return [finding(rule, path=managed[0].path, evidence=L("빠진 키: " + ", ".join(missing), "missing keys: " + ", ".join(missing)))]
+    return [finding(rule, path=managed[0].path, evidence=L("missing keys: {keys}", keys=", ".join(missing)))]
 
 
 # ── Codex ─────────────────────────────────────────
@@ -258,8 +259,7 @@ def cx_approval_never(rule, ctx):
                 continue
             p = f"{pre}/approval_policy"
             out.append(finding(rule, path=d.path, line=d.line_of(p), pointer=p,
-                               evidence=L(f'approval_policy = "never", sandbox_mode = {short(sandbox) if sandbox else "(기본값)"}',
-                                          f'approval_policy = "never", sandbox_mode = {short(sandbox) if sandbox else "(default)"}')))
+                               evidence=cat('approval_policy = "never", sandbox_mode = ', short(sandbox) if sandbox else L("(default)"))))
     return out
 
 
@@ -273,13 +273,13 @@ def cx_mcp_approval_mode(rule, ctx):
         if isinstance(mode, str) and mode != "prompt":
             p = f"{ptr}/default_tools_approval_mode"
             out.append(finding(rule, path=doc.path, line=doc.line_of(p), pointer=p,
-                               evidence=L(f"서버 {name}: default_tools_approval_mode = {mode}", f"server {name}: default_tools_approval_mode = {mode}")))
+                               evidence=L("server {name}: default_tools_approval_mode = {mode}", name=name, mode=mode)))
         for tptr, tool in resolve(srv, "/tools/*"):
             if isinstance(tool, dict) and isinstance(tool.get("approval_mode"), str) and tool["approval_mode"] != "prompt":
                 p = f"{ptr}{tptr}/approval_mode"
                 out.append(finding(rule, path=doc.path, line=doc.line_of(p), pointer=p,
-                                   evidence=L(f"서버 {name} 도구 {tptr.rsplit('/',1)[-1]}: approval_mode = {tool['approval_mode']}",
-                                              f"server {name} tool {tptr.rsplit('/',1)[-1]}: approval_mode = {tool['approval_mode']}")))
+                                   evidence=L("server {name} tool {tool}: approval_mode = {mode}",
+                                              name=name, tool=tptr.rsplit('/', 1)[-1], mode=tool['approval_mode'])))
     return out
 
 
@@ -300,7 +300,7 @@ def cx_shell_env(rule, ctx):
     path = users[0].path if users else codex_home(ctx) / "config.toml"
     line = users[0].line_of("/shell_environment_policy") if users else None
     return [finding(rule, path=path, line=line, pointer="/shell_environment_policy",
-                    evidence=L("shell_environment_policy 기본값 그대로(제외 규칙 없음)", "shell_environment_policy left at defaults (no exclude rules)"))]
+                    evidence=L("shell_environment_policy left at defaults (no exclude rules)"))]
 
 
 @check("cx_project_hooks_trusted")
@@ -321,7 +321,7 @@ def cx_project_hooks_trusted(rule, ctx):
         for d in ctx.docs:
             if d.tool == "codex" and d.repo == repo and ((d.kind == "hooks" and d.data) or
                                                        (d.kind == "config" and isinstance(d.data, dict) and d.data.get("hooks"))):
-                out.append(finding(rule, path=d.path, evidence=L("신뢰한 프로젝트의 훅", "hooks in a trusted project")))
+                out.append(finding(rule, path=d.path, evidence=L("hooks in a trusted project")))
     return out
 
 
@@ -332,7 +332,7 @@ def cx_requirements_missing(rule, ctx):
     if any(d.tool == "codex" and d.kind == "requirements" for d in ctx.docs):
         return []
     from ..discover.codex import system_dir
-    return [finding(rule, path=system_dir(ctx) / "requirements.toml", evidence=L("requirements.toml 없음", "no requirements.toml"))]
+    return [finding(rule, path=system_dir(ctx) / "requirements.toml", evidence=L("no requirements.toml"))]
 
 
 # ── 공통: 알려진 토큰 형식, MCP 범위 ───────────────
@@ -343,11 +343,11 @@ from ..redact import find_known_tokens  # noqa: E402
 def known_tokens(rule, ctx):
     """AI 도구 설정 파일과 셸 시작 파일의 줄에서 알려진 토큰 형식을 찾는다."""
     out = []
-    sources = [(d.path, d.text, d.tool) for d in ctx.docs if d.text] + [(p, t, "공통") for p, t in ctx.shell_files]
+    sources = [(d.path, d.text, d.tool) for d in ctx.docs if d.text] + [(p, t, "common") for p, t in ctx.shell_files]
     for path, text, tool in sources:
         for n, line in enumerate(text.splitlines(), 1):
             for kind, tok in find_known_tokens(line):
-                out.append(finding(rule, tool=tool, path=path, line=n, evidence=L(f"{kind}: {mask(tok)}", f"{KIND_EN.get(kind, kind)}: {mask(tok).en}")))
+                out.append(finding(rule, tool=tool, path=path, line=n, evidence=cat(kind, ": ", mask(tok))))
     return out
 
 
@@ -368,7 +368,7 @@ def mcp_broad_fs(rule, ctx):
         if broad:
             p = f"{ptr}/args"
             out.append(finding(rule, tool=doc.tool, path=doc.path, line=doc.line_of(p), pointer=p,
-                               evidence=L(f"서버 {name}: 접근 범위 {broad[0]}", f"server {name}: access scope {broad[0]}")))
+                               evidence=L("server {name}: access scope {path}", name=name, path=broad[0])))
     return out
 
 
@@ -379,9 +379,9 @@ def mcp_repo_servers(rule, ctx):
         if doc.repo is None:
             continue
         k, url = server_url(srv)
-        how = redact_url(url) if url else " ".join([str(srv.get("command", ""))] + redact_args(srv.get("args"))[:3])
+        how = redact_url(url) if url else join(" ", [str(srv.get("command", ""))] + redact_args(srv.get("args"))[:3])
         out.append(finding(rule, tool=doc.tool, path=doc.path, line=doc.line_of(ptr), pointer=ptr,
-                           evidence=L(f"서버 {name}: {short(how, 60)}", f"server {name}: {short(how, 60)}")))
+                           evidence=L("server {name}: {how}", name=name, how=short(how, 60))))
     return out
 
 
@@ -391,7 +391,7 @@ from ..redact import redact_args  # noqa: E402
 # ── Gemini CLI ────────────────────────────────────
 @check("gm_mcp_underscore")
 def gm_mcp_underscore(rule, ctx):
-    return [finding(rule, tool=doc.tool, path=doc.path, line=doc.line_of(ptr), pointer=ptr, evidence=L(f"서버 이름 {name}", f"server name {name}"))
+    return [finding(rule, tool=doc.tool, path=doc.path, line=doc.line_of(ptr), pointer=ptr, evidence=L("server name {name}", name=name))
             for doc, name, srv, ptr in mcp_servers(ctx) if doc.tool == "gemini" and "_" in name]
 
 
@@ -400,7 +400,7 @@ def gm_env_override(rule, ctx):
     out = []
     for k in ("GEMINI_CLI_SYSTEM_SETTINGS_PATH", "GEMINI_CLI_SYSTEM_DEFAULTS_PATH"):
         if ctx.env.get(k):
-            out.append(finding(rule, evidence=L(f"환경 변수 {k} 설정됨", f"environment variable {k} is set")))
+            out.append(finding(rule, evidence=L("environment variable {name} is set", name=k)))
     return out
 
 
@@ -415,7 +415,7 @@ def gm_dotenv_key(rule, ctx):
             for n, line in enumerate(d.text.splitlines(), 1):
                 m = _DOTENV.match(line)
                 if m:
-                    out.append(finding(rule, path=d.path, line=n, evidence=L(f"{m.group(1)}={mask(m.group(2))}", f"{m.group(1)}={mask(m.group(2)).en}")))
+                    out.append(finding(rule, path=d.path, line=n, evidence=cat(m.group(1), "=", mask(m.group(2)))))
     return out
 
 
@@ -430,7 +430,7 @@ def gm_managed_missing(rule, ctx):
         return []
     from ..discover.gemini import system_dir
     return [finding(rule, path=sysdocs[0].path if sysdocs else system_dir(ctx) / "settings.json",
-                    evidence=L("disableYoloMode·secureModeEnabled 없음", "neither disableYoloMode nor secureModeEnabled is set"))]
+                    evidence=L("neither disableYoloMode nor secureModeEnabled is set"))]
 
 
 # ── Claude Desktop ────────────────────────────────
@@ -440,12 +440,12 @@ def cd_policy_missing(rule, ctx):
         return []
     pol = [d for d in ctx.docs if d.tool == "claude-desktop" and d.kind == "policy" and isinstance(d.data, dict)]
     if not pol:
-        return [finding(rule, evidence=L("Claude Desktop 기업 정책을 찾지 못함(macOS 관리 프로파일·Linux 정책 파일)", "no Claude Desktop enterprise policy found (macOS managed profile / Linux policy file)"))]
+        return [finding(rule, evidence=L("no Claude Desktop enterprise policy found (macOS managed profile / Linux policy file)"))]
     data = {}
     for d in pol:
         data.update(d.data)
     if data.get("isLocalDevMcpEnabled") is False and data.get("isDesktopExtensionEnabled") is not False:
-        return [finding(rule, path=pol[0].path, evidence=L("로컬 MCP는 껐지만 데스크톱 확장은 켜져 있음(확장으로 로컬 서버 실행 가능)", "local MCP is off but desktop extensions are on (extensions can still run local servers)"))]
+        return [finding(rule, path=pol[0].path, evidence=L("local MCP is off but desktop extensions are on (extensions can still run local servers)"))]
     return []
 
 
@@ -456,13 +456,6 @@ def _editor_settings(ctx, layers=None):
             if layers is None or d.layer in layers:
                 yield d
 
-
-WHY_EN = {"범용 실행기": "general-purpose runner", "모든 명령에 맞는 패턴": "pattern matching every command",
-          "기본 거부 명령을 허용으로 바꿈": "default-deny command switched to allow"}
-KIND_EN = {"GitHub 토큰": "GitHub token", "GitHub 세분화 토큰": "GitHub fine-grained token", "Anthropic API 키": "Anthropic API key",
-           "OpenAI API 키": "OpenAI API key", "OpenAI 프로젝트 키": "OpenAI project key", "AWS 액세스 키": "AWS access key",
-           "Google API 키": "Google API key", "Slack 토큰": "Slack token", "GitLab 토큰": "GitLab token", "npm 토큰": "npm token",
-           "Hugging Face 토큰": "Hugging Face token", "Stripe 키": "Stripe key"}
 
 RUNNERS_SHELL = {"bash", "sh", "zsh", "fish", "pwsh", "powershell", "cmd", "python", "python3", "node", "npx",
                  "bun", "deno", "perl", "ruby", "env", "sudo", "xargs"}
@@ -487,15 +480,15 @@ def vsc_terminal_autoapprove(rule, ctx):
             key = k.strip()
             why = None
             if key.split()[0].lower() in RUNNERS_SHELL if key else False:
-                why = "범용 실행기"
+                why = L("general-purpose runner")
             elif WIDE_RX.match(key) or key in (".*", "*"):
-                why = "모든 명령에 맞는 패턴"
+                why = L("pattern matching every command")
             elif key in DEFAULT_DENY:
-                why = "기본 거부 명령을 허용으로 바꿈"
+                why = L("default-deny command switched to allow")
             if why:
                 p = f"/chat.tools.terminal.autoApprove/{escape_pointer_token(k)}"
                 out.append(finding(rule, tool=d.tool, path=d.path, line=d.line_of(p), pointer=p,
-                                   evidence=L(f'"{k}": true ({why})', f'"{k}": true ({WHY_EN[why]})')))
+                                   evidence=cat(f'"{k}": true (', why, ")")))
     return out
 
 
@@ -563,11 +556,11 @@ EDITOR_NAME = {"vscode": "VS Code", "cursor": "Cursor"}
 def _trust_off(ctx) -> str | None:
     for d in _editor_settings(ctx, layers=("user", "profile")):
         if d.data.get("security.workspace.trust.enabled") is False:
-            return L(f"{EDITOR_NAME[d.tool]} 작업 공간 신뢰 꺼짐", f"{EDITOR_NAME[d.tool]} workspace trust disabled")
+            return L("{editor} workspace trust disabled", editor=EDITOR_NAME[d.tool])
         if d.data.get("task.allowAutomaticTasks") == "on":
-            return L(f"{EDITOR_NAME[d.tool]} 자동 작업 허용(on)", f"{EDITOR_NAME[d.tool]} automatic tasks allowed (on)")
+            return L("{editor} automatic tasks allowed (on)", editor=EDITOR_NAME[d.tool])
     if ctx.has_tool("cursor") and not _cursor_trust_on(ctx):
-        return L("Cursor 설치됨(작업 공간 신뢰 기본값이 꺼져 있다는 보고)", "Cursor installed (reported to ship with workspace trust off)")
+        return L("Cursor installed (reported to ship with workspace trust off)")
     return None
 
 
@@ -587,10 +580,10 @@ def vsc_folder_open_task(rule, ctx):
             if v == "folderOpen":
                 label = next((t.get("label") for q, t in resolve(d.data, p.rsplit("/", 2)[0]) if isinstance(t, dict)), None)
                 out.append(finding(rule, path=d.path, line=d.line_of(p), pointer=p,
-                                   evidence=L(f'작업 "{label or "?"}" runOn = folderOpen', f'task "{label or "?"}" runOn = folderOpen'),
-                                   severity="높음" if raised else rule["severity"],
-                                   note=L(f"함께 확인된 조건: {raised} → 폴더를 열기만 해도 실행될 수 있음",
-                                          f"also found: {raised.en} → may run just by opening the folder") if raised else None))
+                                   evidence=L('task "{label}" runOn = folderOpen', label=label or "?"),
+                                   severity="high" if raised else rule["severity"],
+                                   note=L("also found: {condition} → may run just by opening the folder",
+                                          condition=raised) if raised else None))
     return out
 
 
@@ -600,7 +593,7 @@ def cur_trust_default(rule, ctx):
         return []
     from ..discover.vscode import user_dir
     return [finding(rule, path=user_dir(ctx, "cursor") / "settings.json",
-                    evidence=L("security.workspace.trust.enabled 를 true로 명시하지 않음", "security.workspace.trust.enabled is not explicitly set to true"))]
+                    evidence=L("security.workspace.trust.enabled is not explicitly set to true"))]
 
 
 @check("cur_sandbox_wide")
@@ -610,19 +603,19 @@ def cur_sandbox_wide(rule, ctx):
         if d.tool == "cursor" and d.kind == "sandbox" and isinstance(d.data, dict):
             for p, v in resolve(d.data, "/additionalReadPaths/*"):
                 if isinstance(v, str) and (_is_broad_path(v, ctx) or re.search(r"(\.ssh|\.aws|\.gnupg|\.config/gcloud|\.kube)", v)):
-                    out.append(finding(rule, path=d.path, line=d.line_of(p), pointer=p, evidence=L(f"읽기 범위 추가: {v}", f"adds read path: {v}")))
+                    out.append(finding(rule, path=d.path, line=d.line_of(p), pointer=p, evidence=L("adds read path: {path}", path=v)))
     return out
 
 
 @check("ext_archived")
 def ext_archived(rule, ctx):
-    return [finding(rule, tool=t.tool.split("-ext:")[0], path=t.source, evidence=L(f"{t.name} {t.version}", f"{getattr(t.name, 'en', t.name)} {t.version}"))
+    return [finding(rule, tool=t.tool.split("-ext:")[0], path=t.source, evidence=cat(t.name, " ", t.version))
             for t in ctx.tools if t.tool.endswith("-ext:rooveterinaryinc.roo-cline")]
 
 
 @check("ext_amazon_q_184")
 def ext_amazon_q_184(rule, ctx):
-    return [finding(rule, tool=t.tool.split("-ext:")[0], path=t.source, evidence=L(f"{t.name} {t.version}", f"{getattr(t.name, 'en', t.name)} {t.version}"))
+    return [finding(rule, tool=t.tool.split("-ext:")[0], path=t.source, evidence=cat(t.name, " ", t.version))
             for t in ctx.tools if t.tool.endswith("-ext:amazonwebservices.amazon-q-vscode") and t.version == "1.84.0"]
 
 
@@ -630,16 +623,24 @@ def ext_amazon_q_184(rule, ctx):
 from . import advisories as _adv  # noqa: E402
 
 
-def _adv_finding(rule, tool, path, package, version, hits, active=True, where=""):
+def _adv_finding(rule, tool, path, package, version, hits, active=True, server=None):
     sev, target, ids = _adv.summarize(hits)
-    lst = ", ".join(ids[:5])
-    ko = f"권고 {len(hits)}건: {lst}" + (" 외" if len(ids) > 5 else "") + ("" if active else " · PATH에서 실행되지 않는 다른 설치")
-    en = f"{len(hits)} advisories: {lst}" + (" and more" if len(ids) > 5 else "") + ("" if active else " · another install not on PATH")
-    w_en = where.replace("MCP 서버", "MCP server")
-    return finding(rule, tool=tool, path=path, severity=sev,
-                   evidence=L(f"{where}{package} {version} → {target or '수정 버전 없음'} 이상으로 올려야 함",
-                              f"{w_en}{package} {version} → upgrade to {target or '(no fixed version)'} or later"),
-                   note=L(ko, en))
+    count, lst, more = len(hits), ", ".join(ids[:5]), len(ids) > 5
+    if more and not active:
+        note = L("{count} advisories: {ids} and more · another install not on PATH", count=count, ids=lst)
+    elif more:
+        note = L("{count} advisories: {ids} and more", count=count, ids=lst)
+    elif not active:
+        note = L("{count} advisories: {ids} · another install not on PATH", count=count, ids=lst)
+    else:
+        note = L("{count} advisories: {ids}", count=count, ids=lst)
+    target = target or L("(no fixed version)")
+    if server is None:
+        ev = L("{package} {version} → upgrade to {target} or later", package=package, version=version, target=target)
+    else:
+        ev = L("MCP server {name}: {package} {version} → upgrade to {target} or later",
+               name=server, package=package, version=version, target=target)
+    return finding(rule, tool=tool, path=path, severity=sev, evidence=ev, note=note)
 
 
 @check("version_advisories")
@@ -662,7 +663,7 @@ def version_advisories(rule, ctx):
         if m:
             hits = _adv.matching(m.group(1), m.group(2), data)
             if hits:
-                f = _adv_finding(rule, doc.tool, doc.path, m.group(1), m.group(2), hits, where=f"MCP 서버 {name}: ")
+                f = _adv_finding(rule, doc.tool, doc.path, m.group(1), m.group(2), hits, server=name)
                 f.line, f.pointer = doc.line_of(f"{ptr}/args"), f"{ptr}/args"
                 out.append(f)
     return out
@@ -676,12 +677,13 @@ def baseline_changes(rule, ctx):
         return []
     d = baseline.diff(ctx, base)
     out = []
-    for kind, label in (("added", "새로 생김"), ("changed", "바뀜")):
+    for kind in ("added", "changed"):
         for s in d[kind]:
-            label_en = {"added": "added", "changed": "changed"}[kind]
-            ko = f"서버 {s['name']} ({label}): {s['how']}" + (f"  ← 이전: {s['before']}" if kind == "changed" else "")
-            en = f"server {s['name']} ({label_en}): {s['how']}" + (f"  ← before: {s['before']}" if kind == "changed" else "")
-            out.append(finding(rule, tool=s["tool"], evidence=short(L(ko, en), 140),
-                               note=L(f"기준선 저장 시각 {base.get('saved_at', '?')}", f"baseline saved at {base.get('saved_at', '?')}"), path=None))
+            if kind == "added":
+                ev = L("server {name} (added): {how}", name=s["name"], how=s["how"])
+            else:
+                ev = L("server {name} (changed): {how}  ← before: {before}", name=s["name"], how=s["how"], before=s["before"])
+            out.append(finding(rule, tool=s["tool"], evidence=short(ev, 140),
+                               note=L("baseline saved at {time}", time=base.get("saved_at", "?")), path=None))
             out[-1].pointer = s["file"]
     return out

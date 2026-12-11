@@ -8,7 +8,7 @@ from importlib import resources
 from . import versions
 
 TOOL_PACKAGE = {"claude-code": "@anthropic-ai/claude-code", "codex": "@openai/codex", "gemini": "@google/gemini-cli"}
-SEV = {"critical": "높음", "high": "높음", "moderate": "중간", "medium": "중간", "low": "낮음"}
+SEV = {"critical": "high", "high": "high", "moderate": "medium", "medium": "medium", "low": "low"}
 SEV_ORDER = ["critical", "high", "moderate", "medium", "low", None]
 
 
@@ -30,7 +30,7 @@ def summarize(hits: list[dict]) -> tuple[str, str | None, list[str]]:
     ids = []
     for a in sorted(hits, key=lambda a: SEV_ORDER.index(a["severity"]) if a["severity"] in SEV_ORDER else 9):
         ids.append(a.get("cve") or a["ghsa"])
-    return SEV.get(worst, "중간"), target, ids
+    return SEV.get(worst, "medium"), target, ids
 
 
 NPM_PINNED = re.compile(r"^(@?[^@\s]+)@(\d+\.\d+\.\d+[^\s]*)$")

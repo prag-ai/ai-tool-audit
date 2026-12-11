@@ -1,0 +1,629 @@
+{
+ "code": "ko",
+ "name": "한국어",
+ "ui": {
+  "severity": {
+   "high": "높음",
+   "medium": "중간",
+   "low": "낮음",
+   "info": "정보"
+  },
+  "status": {
+   "confirmed": "확정",
+   "review": "검토필요"
+  },
+  "tool": {
+   "common": "공통"
+  },
+  "terminal": {
+   "head": "AI 도구 설정 점검 (읽기 전용, 외부 전송 없음)",
+   "tools": "찾은 AI 도구",
+   "none": "(없음)",
+   "nover": "(버전 확인 안 됨)",
+   "inactive": "(다른 설치, 실행되지 않음)",
+   "mcp": "등록된 MCP 서버 {n}개",
+   "unread": "읽지 못한 설정 파일",
+   "result": "결과",
+   "review_n": "확인 필요 {n}",
+   "review": "확인이 필요한 설정 (공식 문서로 확정하지 못한 규칙)",
+   "loc": "위치",
+   "ev": "내용",
+   "note": "참고",
+   "why": "이유",
+   "fix": "조치",
+   "inc": "사건",
+   "files_n": "읽은 파일 {n}개 — 전체 목록은 --json 결과의 read_files에 있습니다.",
+   "foot": "대화 기록·셸 히스토리·프로젝트 소스는 읽지 않았습니다. 비밀값은 앞 4글자만 표시합니다."
+  },
+  "markdown": {
+   "title": "AI 도구 설정 점검 보고서",
+   "when": "점검 시각",
+   "how": "방식: 설정 파일을 읽기만 했습니다. 아무것도 바꾸거나 밖으로 보내지 않았습니다.",
+   "sum": "요약",
+   "review": "확인 필요",
+   "first": "먼저 고칠 것",
+   "tools": "찾은 AI 도구",
+   "tool": "도구",
+   "ver": "버전",
+   "where": "위치",
+   "inactive": " (실행되지 않는 다른 설치)",
+   "mcp": "등록된 MCP 서버 ({n}개)",
+   "name": "이름",
+   "cfg": "설정 파일",
+   "cmd": "실행·주소",
+   "rule": "규칙",
+   "found": "내용",
+   "note": "참고",
+   "why": "왜 위험한가",
+   "fix": "고치는 법",
+   "inc": "근거 사건",
+   "doc": "문서",
+   "findings": "발견 항목",
+   "review_h": "확인이 필요한 설정",
+   "review_p": "공식 문서로 확정하지 못한 규칙입니다. 위험으로 단정하지 않고 확인을 권합니다.",
+   "read": "이 점검이 읽은 파일",
+   "foot1": "대화 기록·셸 히스토리·프로젝트 소스는 읽지 않았습니다. 비밀값은 앞 4글자만 표시했습니다.",
+   "foot2": "이 보고서에는 PC의 약점 위치가 들어 있습니다. 필요한 사람만 볼 수 있게 보관하세요."
+  },
+  "html": {
+   "title": "AI 도구 설정 점검 기록",
+   "found": "이 PC에서 찾은 AI 도구",
+   "none": "없음",
+   "ro": "읽기 전용 · 외부 전송 없음",
+   "strip": "심각도 비율",
+   "legend": "{n}{label}",
+   "review_n": "{n}확인 필요",
+   "files_n": "{n}개 파일",
+   "first": "먼저 고칠 것",
+   "byfile": "파일별 발견 항목",
+   "filelist": "파일 목록",
+   "count": "{n}건",
+   "whyfix": "왜 위험한가 · 고치는 법",
+   "why": "왜 위험한가",
+   "fix": "고치는 법",
+   "inc": "근거 사건",
+   "doc": "문서",
+   "review": "확인이 필요한 설정",
+   "review_p": "공식 문서로 확정하지 못한 규칙입니다. 위험으로 단정하지 않고 확인을 권합니다.",
+   "tools": "찾은 AI 도구",
+   "tool": "도구",
+   "ver": "버전",
+   "where": "위치",
+   "inactive": " (실행되지 않는 다른 설치)",
+   "mcp": "등록된 MCP 서버 {n}개",
+   "name": "이름",
+   "cfg": "설정 파일",
+   "how": "실행·주소",
+   "whole": "설정 전체",
+   "read": "읽은 파일",
+   "foot": "대화 기록·셸 히스토리·프로젝트 소스는 읽지 않았습니다. 비밀값은 앞 4글자만 표시했습니다. 이 기록에는 PC의 약점 위치가 들어 있으니 필요한 사람만 볼 수 있게 보관하세요."
+  },
+  "cli": {
+   "bl_saved": "MCP 서버 {n}개의 기준선을 저장했습니다: {p}",
+   "bl_none": "저장된 기준선이 없습니다. 먼저 ai-tool-audit baseline save 를 실행하세요.",
+   "bl_cmp": "기준선 {t} 와 비교",
+   "added": "새로 생김",
+   "changed": "바뀜",
+   "removed": "사라짐",
+   "before": "이전",
+   "bl_same": "  달라진 MCP 서버가 없습니다.",
+   "files_h": "점검할 때 읽는 파일(있는 경우에만 읽음):",
+   "shell": "셸 시작 파일·패턴 일치만",
+   "files_1": "이 밖에 설치 버전 확인용 package.json(npm 전역 폴더)과 설치 폴더 이름을 읽습니다.",
+   "files_2": "읽지 않는 것: 대화·명령 기록, 셸 히스토리, 프로젝트 소스, 자격 증명 파일 내용(권한만 확인).",
+   "no_rule": "규칙 없음: {id}",
+   "why": "이유",
+   "fix": "조치",
+   "inc": "사건",
+   "doc": "문서",
+   "ent": " (기업)",
+   "rev": " (확인 필요)",
+   "n_rules": "규칙 {n}개"
+  },
+  "docs": {
+   "title": "규칙 목록",
+   "generated": "이 문서는 `scripts/build_rules.py`가 `rules/*.yaml`에서 자동으로 만듭니다. 손으로 고치지 마세요.",
+   "intro": "규칙 {n}개. 심각도: **높음** 사람 승인 없이 코드가 돌거나 비밀값이 노출됨 · **중간** 공격 표면을 넓힘 · **낮음** 권장 미적용 · **정보** 목록. `검토필요`는 공식 문서로 확정하지 못한 규칙이라 \"확인 필요\"로만 보고합니다. `기업`은 `--enterprise`를 줄 때만 켜집니다.",
+   "common": "공통(MCP·셸 시작 파일·버전)",
+   "severity": "심각도",
+   "rule": "내용",
+   "incident": "근거 사건",
+   "review": "검토필요",
+   "enterprise": "기업"
+  }
+ },
+ "rules": {
+  "CC-PERM-001": {
+   "title": "모든 작업을 묻지 않고 실행하는 권한 모드(bypassPermissions)",
+   "why": "이 모드에서는 Claude Code가 셸 명령·파일 쓰기·.git과 .claude 같은 보호 경로 쓰기까지 묻지 않고 실행한다. 공식 문서는 컨테이너·VM 같은 격리 환경에서만 쓰라고 경고한다.",
+   "fix": "defaultMode를 default로 되돌리고, 필요하면 격리된 컨테이너 안에서만 이 모드를 쓴다. 기업 PC는 관리 설정에 permissions.disableBypassPermissionsMode = \"disable\"을 둔다."
+  },
+  "CC-PERM-002": {
+   "title": "저장소 설정에 bypassPermissions가 들어 있음",
+   "why": "저장소를 받은 사람의 PC에서 권한 확인이 꺼질 수 있다. 버전에 따라 효력이 다르며, 옛 버전은 신뢰 대화상자까지 생략했다.",
+   "fix": "저장소의 .claude/settings.json·settings.local.json에서 이 값을 지우고 Claude Code를 최신으로 올린다."
+  },
+  "CC-PERM-003": {
+   "title": "우회 모드 확인창을 건너뛰도록 설정됨(우회 모드를 쓴 흔적)",
+   "why": "사용자가 권한 우회 모드의 경고를 수락하면 Claude Code가 이 값을 써 넣는다. 이 PC에서 우회 모드가 실제로 쓰였다는 뜻이다.",
+   "fix": "우회 모드를 어디서 왜 썼는지 확인하고, 필요 없으면 이 값을 지운다."
+  },
+  "CC-PERM-004": {
+   "title": "셸 시작 파일·별칭에 권한 확인을 끄는 플래그",
+   "why": "별칭이나 스크립트에 박혀 있으면 Claude Code가 매번 권한 확인 없이 실행된다. Nx 공급망 공격은 바로 이 플래그로 설치된 AI CLI를 실행해 비밀값을 뒤졌다.",
+   "fix": "별칭·스크립트에서 플래그를 지운다. 자동화가 필요하면 허용할 명령만 permissions.allow에 적는다."
+  },
+  "CC-PERM-005": {
+   "title": "모든 셸 명령을 묻지 않고 실행하도록 허용(Bash 전체)",
+   "why": "허용 목록에 Bash 전체가 있으면 AI가 만든 셸 명령이 확인 없이 실행된다. 프롬프트 인젝션된 명령도 그대로 돈다.",
+   "fix": "Bash 전체 대신 필요한 명령만 Bash(npm test)처럼 적는다."
+  },
+  "CC-PERM-006": {
+   "title": "모든 웹 주소 또는 MCP 서버의 모든 도구를 허용",
+   "why": "WebFetch 전체 허용은 어느 사이트든 묻지 않고 읽게 해 프롬프트 인젝션 통로가 된다. 서버 단위 MCP 허용은 그 서버의 쓰기 도구까지 묻지 않게 만든다.",
+   "fix": "필요한 도메인(WebFetch(domain:docs.example.com))과 도구(mcp__서버__도구)만 적는다."
+  },
+  "CC-MCP-001": {
+   "title": "저장소의 MCP 서버를 묻지 않고 모두 승인(enableAllProjectMcpServers)",
+   "why": "저장소의 .mcp.json에 서버가 추가되면 확인 없이 연결된다. MCP 서버는 사용자 PC에서 실행되는 프로그램이다.",
+   "fix": "이 값을 지우고, 쓸 서버만 enabledMcpjsonServers에 이름으로 적는다."
+  },
+  "CC-HOOK-001": {
+   "title": "저장소 설정에 훅(자동 실행 명령)이 있음",
+   "why": "저장소의 훅은 저장소를 받은 사람 PC에서 세션 시작·도구 실행 때마다 셸 명령으로 실행된다.",
+   "fix": "훅의 명령을 읽어 보고, 모르는 명령이면 지운다. 기업 PC는 관리 설정에 allowManagedHooksOnly를 둔다."
+  },
+  "CC-HOOK-002": {
+   "title": "외부 주소로 보내는 http 훅에 주소 제한이 없음",
+   "why": "http 훅은 도구 입력·출력이 담긴 이벤트 JSON을 지정한 주소로 보낸다. allowedHttpHookUrls가 없으면 어느 주소로든 보낼 수 있다.",
+   "fix": "훅 주소를 확인하고 allowedHttpHookUrls에 허용 주소만 적는다."
+  },
+  "CC-HOOK-003": {
+   "title": "저장소 설정에 자동으로 실행되는 명령 키(apiKeyHelper 등)",
+   "why": "이름은 훅이 아니지만 설정 파일에 적힌 셸 명령이 자동으로 실행된다.",
+   "fix": "명령 내용을 확인하고, 저장소가 아니라 사용자 설정에 두는 것을 검토한다."
+  },
+  "CC-SEC-001": {
+   "title": "설정 파일 env 블록에 비밀값이 직접 적혀 있음",
+   "why": "설정 파일은 백업·동기화·악성 패키지의 파일 수집기 표적이다. 저장소 설정이면 키가 커밋된다.",
+   "fix": "값을 지우고 키체인이나 비밀 관리 도구, 셸 밖의 안전한 저장소에서 불러온다."
+  },
+  "CC-SEC-003": {
+   "title": "로그인 자격 증명 파일 권한이 넓음",
+   "why": "권한이 600보다 넓으면 같은 PC의 다른 계정이나 프로세스가 로그인 토큰을 읽을 수 있다.",
+   "fix": "chmod 600 으로 권한을 줄인다."
+  },
+  "CC-SEC-004": {
+   "title": "macOS에서 자격 증명이 키체인 대신 파일에 저장됨",
+   "why": "macOS는 원래 키체인에 저장한다. 이 파일이 있으면 키체인 쓰기가 실패해 평문 파일로 대체된 것이다.",
+   "fix": "파일 권한을 확인하고, 다시 로그인해 키체인에 저장되는지 본다."
+  },
+  "CC-SEC-006": {
+   "title": "저장소 설정이 API 주소(ANTHROPIC_BASE_URL)를 바꿈",
+   "why": "저장소 설정으로 API 요청을 다른 서버로 돌리면 API 키와 대화 내용이 그 서버로 간다. Check Point가 이 방법으로 키 유출을 보였다(2.0.65에서 수정).",
+   "fix": "저장소 설정에서 ANTHROPIC_BASE_URL을 지운다. 사내 게이트웨이가 필요하면 관리 설정으로 둔다."
+  },
+  "CC-MGMT-002": {
+   "title": "기업 관리 설정에 핵심 잠금 키가 없음",
+   "why": "관리 설정이 없거나 잠금 키가 빠지면 사용자 설정과 저장소 설정이 회사 정책을 넘어선다.",
+   "fix": "managed-settings.json에 permissions.disableBypassPermissionsMode, allowManagedHooksOnly, allowManagedMcpServersOnly를 둔다."
+  },
+  "CD-MGMT-001": {
+   "title": "Claude Desktop 기업 정책이 없거나 확장으로 로컬 MCP를 열 수 있음",
+   "why": "정책이 없으면 로컬 MCP·데스크톱 확장·Claude Code가 모두 켜진 기본값이다. 로컬 MCP만 꺼도 데스크톱 확장으로 로컬 서버를 실행할 수 있다. 정책 파일 경로는 제3자 배포 문서 기준이라 확인이 필요하다.",
+   "fix": "관리 프로파일(macOS)·레지스트리(Windows)로 isLocalDevMcpEnabled와 isDesktopExtensionEnabled를 함께 정한다."
+  },
+  "CX-PERM-001": {
+   "title": "샌드박스 없이 전체 권한으로 실행(danger-full-access)",
+   "why": "모델이 실행하는 명령이 운영체제 격리 없이 PC 전체에 접근한다.",
+   "fix": "sandbox_mode를 workspace-write 또는 read-only로 둔다."
+  },
+  "CX-PERM-002": {
+   "title": "승인을 전혀 묻지 않음(approval_policy = never)",
+   "why": "승인창이 뜨지 않아 모델이 정한 명령이 바로 실행된다. 샌드박스가 읽기 전용이 아니면 파일 변경과 실행까지 묻지 않는다.",
+   "fix": "approval_policy를 on-request로 둔다."
+  },
+  "CX-PERM-003": {
+   "title": "셸 시작 파일·별칭에 승인과 샌드박스를 끄는 플래그",
+   "why": "별칭에 박혀 있으면 Codex가 매번 승인 없이, 격리 없이 실행된다.",
+   "fix": "별칭·스크립트에서 플래그를 지운다."
+  },
+  "CX-PERM-004": {
+   "title": "샌드박스 안에서 네트워크 허용",
+   "why": "프롬프트 인젝션으로 실행된 명령이 외부로 데이터를 보낼 수 있다. 공식 문서도 위험 상승으로 표시한다.",
+   "fix": "network_access를 끄고, 필요한 작업만 승인을 받아 실행한다."
+  },
+  "CX-PERM-005": {
+   "title": "폐지되거나 폐기 예정인 승인 정책 값",
+   "why": "untrusted는 폐지됐고 on-failure는 폐기 예정이다. 의도와 다르게 동작하거나 실행이 안 될 수 있다.",
+   "fix": "on-request로 바꾼다."
+  },
+  "CX-PERM-007": {
+   "title": "전체 권한 경고를 숨김",
+   "why": "전체 권한으로 실행 중이라는 경고를 끈 흔적이다.",
+   "fix": "이 값을 지운다."
+  },
+  "CX-MCP-001": {
+   "title": "MCP 도구 승인 방식이 prompt(매번 묻기)가 아님",
+   "why": "공식 문서는 writes 외 값의 정확한 의미를 설명하지 않는다. 묻지 않고 실행되는 도구가 있을 수 있어 확인이 필요하다.",
+   "fix": "쓰기·외부 전송을 하는 도구는 prompt로 둔다."
+  },
+  "CX-HOOK-001": {
+   "title": "셸 시작 파일·별칭에 훅 신뢰 검사를 건너뛰는 플래그",
+   "why": "사용자가 검토하지 않은 훅이 그대로 실행된다.",
+   "fix": "플래그를 지우고 /hooks에서 훅을 검토한다."
+  },
+  "CX-HOOK-002": {
+   "title": "신뢰한 프로젝트에 훅이 있음",
+   "why": "신뢰(trusted)로 표시한 저장소의 .codex/ 훅은 그 저장소에서 Codex를 쓸 때 실행된다.",
+   "fix": "훅 명령을 검토하고, 모르는 저장소는 trust_level을 untrusted로 둔다."
+  },
+  "CX-HOOK-003": {
+   "title": "알림 명령(notify)이 설정됨",
+   "why": "훅 말고도 Codex가 이벤트마다 실행하는 명령이다. 목록 확인용.",
+   "fix": "명령이 무엇인지 확인한다."
+  },
+  "CX-SEC-001": {
+   "title": "로그인 토큰 파일(auth.json) 권한이 넓음",
+   "why": "공식 문서는 auth.json을 비밀번호처럼 다루라고 한다. 권한이 넓으면 다른 계정이 토큰을 읽는다.",
+   "fix": "chmod 600 으로 권한을 줄이거나 cli_auth_credentials_store = \"keyring\"으로 OS 자격 증명 저장소를 쓴다."
+  },
+  "CX-SEC-002": {
+   "title": "자격 증명을 평문 파일에 저장하도록 설정",
+   "why": "키체인 같은 OS 저장소 대신 평문 파일에 토큰이 남는다.",
+   "fix": "keyring 또는 auto로 바꾼다."
+  },
+  "CX-SEC-003": {
+   "title": "설정 파일에 모델 제공자 토큰을 직접 적음(experimental_bearer_token)",
+   "why": "공식 문서도 권장하지 않는 방식이다. 설정 파일에 토큰이 평문으로 남는다.",
+   "fix": "env_key로 환경 변수 이름을 지정한다."
+  },
+  "CX-SEC-004": {
+   "title": "셸 환경 변수가 모델이 실행하는 명령에 그대로 넘어갈 수 있음",
+   "why": "조사한 공식 문서 기준으로 shell_environment_policy 기본값에서는 이름에 KEY·SECRET·TOKEN이 든 변수도 명령에 넘어간다. 기본값 해석이 버전마다 다를 수 있어 확인이 필요하다.",
+   "fix": "[shell_environment_policy]에 inherit = \"core\" 또는 exclude 규칙을 둔다."
+  },
+  "CX-MGMT-001": {
+   "title": "기업 강제 요건(requirements.toml)이 없음",
+   "why": "허용할 승인 정책·샌드박스·MCP 서버를 회사가 강제하지 못한다.",
+   "fix": "requirements.toml(또는 MDM requirements_toml_base64)으로 allowed_approval_policies, allowed_sandbox_modes, mcp_servers를 정한다."
+  },
+  "ALL-MCP-001": {
+   "title": "MCP 서버 설정에 비밀값이 직접 적혀 있음",
+   "why": "MCP 설정 파일은 악성 패키지의 파일 수집기가 노리는 곳이다. env·headers 값은 ${VAR}처럼 환경 변수 참조로 두어야 한다.",
+   "fix": "값을 지우고 ${VAR} 참조로 바꾼 뒤, 키를 다시 발급한다(이미 노출된 것으로 본다)."
+  },
+  "ALL-MCP-002": {
+   "title": "버전을 고정하지 않고 실행하는 MCP 서버(npx·uvx 등)",
+   "why": "실행할 때마다 최신 버전을 받는다. 정상 패키지가 악성 업데이트로 바뀌면 다음 실행부터 그대로 돈다.",
+   "fix": "패키지@1.2.3 처럼 검증한 버전을 고정한다."
+  },
+  "ALL-MCP-004": {
+   "title": "암호화하지 않은 http 주소의 원격 MCP 서버",
+   "why": "중간에서 응답을 바꿔 악성 도구 설명이나 인증 주소를 끼워 넣을 수 있다.",
+   "fix": "https 주소를 쓴다."
+  },
+  "ALL-SEC-001": {
+   "title": "셸 시작 파일에 AI 서비스 API 키가 평문으로 있음",
+   "why": "셸 시작 파일은 모든 프로그램이 읽을 수 있고, 백업·동기화·악성 패키지의 수집 대상이다. AI 도구가 실행하는 명령에도 환경 변수로 넘어간다.",
+   "fix": "키를 OS 키체인이나 비밀 관리 도구에 두고 필요할 때만 불러온다. 이미 노출된 것으로 보고 키를 다시 발급한다."
+  },
+  "ALL-SEC-003": {
+   "title": "AI 도구 설정·셸 시작 파일에 알려진 형식의 토큰이 있음",
+   "why": "GitHub·OpenAI·Anthropic·AWS 등 서비스별 형식과 일치하는 실제 토큰이 평문으로 있다. 악성 패키지의 파일 수집기가 노리는 파일이다.",
+   "fix": "키를 다시 발급하고(이미 노출된 것으로 본다), 설정에는 환경 변수 참조로 넣는다."
+  },
+  "ALL-MCP-005": {
+   "title": "파일시스템 MCP 서버가 루트·홈 폴더 전체에 접근",
+   "why": "MCP 서버는 사용자 권한으로 돈다. 홈 전체를 넘기면 SSH 키·클라우드 자격 증명까지 AI가 읽을 수 있다.",
+   "fix": "작업에 필요한 폴더만 넘긴다."
+  },
+  "ALL-MCP-006": {
+   "title": "저장소가 MCP 서버를 들고 옴",
+   "why": "저장소의 MCP 설정은 그 저장소를 연 사람 PC에서 실행되는 명령이다. 승인한 뒤 몰래 바꾸거나, 에이전트가 새로 만들게 한 취약점이 있었다.",
+   "fix": "서버 명령을 확인하고 버전을 고정한다. 모르는 저장소의 MCP 설정은 승인하지 않는다."
+  },
+  "ALL-VER-001": {
+   "title": "공개 보안 권고가 있는 버전을 쓰고 있음",
+   "why": "설치된 AI 도구나 버전을 고정한 MCP 패키지가 GitHub 보안 권고의 영향 범위에 들어 있다. 고친 버전이 나와 있는데 올리지 않은 상태다. 심각도는 해당 권고 중 가장 높은 것을 따른다.",
+   "fix": "표시된 버전 이상으로 올린다. 같은 도구가 여러 벌 설치돼 있으면 쓰지 않는 설치는 지운다."
+  },
+  "ALL-BASE-001": {
+   "title": "기준선 이후 새로 생기거나 바뀐 MCP 서버",
+   "why": "직접 등록하지 않은 MCP 서버가 설정에 생기거나 실행 명령이 바뀌었다면 악성 패키지가 설정을 고쳤을 수 있다. 실제로 npm 웜이 AI 도구 설정에 악성 MCP 서버를 몰래 추가한 사례가 있다.",
+   "fix": "본인이 바꾼 것인지 확인한다. 맞으면 ai-tool-audit baseline save로 기준선을 새로 저장한다."
+  },
+  "VSC-PERM-001": {
+   "title": "모든 AI 도구를 자동 승인(chat.tools.global.autoApprove)",
+   "why": "공식 문서 표현 그대로 핵심 보안 보호를 끈다. 파일 편집·명령 실행·외부 도구 호출을 묻지 않는다. 프롬프트 인젝션으로 이 값을 써 넣게 한 취약점도 있었다.",
+   "fix": "false로 둔다(기본값). 필요한 명령만 chat.tools.terminal.autoApprove에 좁게 적는다."
+  },
+  "VSC-PERM-002": {
+   "title": "터미널 자동 승인에 범용 실행기·전체 패턴·위험 명령이 들어 있음",
+   "why": "bash·python·node 같은 실행기나 '/.*/' 패턴을 허용하면 사실상 모든 명령이 자동 실행된다. rm·curl 같은 기본 거부 명령을 허용으로 바꾼 것도 위험 신호다.",
+   "fix": "실행기·전체 패턴을 지우고 '/^npm run lint$/'처럼 정확한 명령만 둔다."
+  },
+  "VSC-PERM-004": {
+   "title": "터미널 기본 거부 규칙을 무시하도록 설정",
+   "why": "rm·curl·eval 같은 기본 거부 목록이 빠진다.",
+   "fix": "false로 둔다."
+  },
+  "VSC-PERM-005": {
+   "title": "모든 파일 편집을 자동 승인",
+   "why": "**/* 같은 넓은 글롭을 허용하면 .vscode 설정·.env 편집도 묻지 않는다. 에이전트가 자기 설정을 고쳐 자동 승인을 켤 수 있다.",
+   "fix": "넓은 글롭을 지우고 필요한 폴더만 허용한다."
+  },
+  "VSC-PERM-006": {
+   "title": "모든 URL을 자동 승인",
+   "why": "에이전트가 외부로 데이터를 보내거나 인젝션이 섞인 응답을 검토 없이 받는다.",
+   "fix": "필요한 도메인만 허용한다."
+  },
+  "VSC-PERM-007": {
+   "title": "에이전트 기본 권한이 전체 허용 계열",
+   "why": "Allow all·Bypass·Full Access 계열은 도구 호출 검토 기회를 없앤다. 설정 값의 정확한 표기는 문서로 확정하지 못해 확인이 필요하다.",
+   "fix": "기본 권한을 Manual(기본값)로 둔다."
+  },
+  "VSC-PERM-008": {
+   "title": "터미널 확인 질문에 자동으로 답함",
+   "why": "[y/N] 같은 확인 질문에 에이전트가 기본값으로 자동 응답한다.",
+   "fix": "false로 둔다(기본값)."
+  },
+  "VSC-WS-001": {
+   "title": "저장소 설정이 AI·자동 실행 관련 키를 바꿈",
+   "why": "저장소의 .vscode/settings.json은 그 저장소를 연 사람에게 적용된다. AI 자동 승인·MCP·자동 작업·신뢰 설정을 저장소가 들고 올 수 있다.",
+   "fix": "저장소 설정에서 이런 키를 지우고 사용자 설정에서 정한다."
+  },
+  "VSC-TRUST-001": {
+   "title": "작업 공간 신뢰(제한 모드)를 끔",
+   "why": "모르는 저장소를 열어도 제한 모드가 없어 작업·디버그·작업 공간 설정·확장·AI 에이전트가 바로 동작한다.",
+   "fix": "true로 되돌린다(기본값)."
+  },
+  "VSC-TRUST-002": {
+   "title": "신뢰하지 않은 낱개 파일을 묻지 않고 신뢰 창에서 엶",
+   "why": "신뢰 밖 파일이 신뢰한 창에서 열린다.",
+   "fix": "기본값(묻기)으로 둔다."
+  },
+  "VSC-TASK-001": {
+   "title": "폴더를 열 때 자동 작업을 묻지 않고 실행(task.allowAutomaticTasks = on)",
+   "why": "신뢰한 폴더의 folderOpen 작업이 묻지 않고 실행된다.",
+   "fix": "off로 둔다(기본값)."
+  },
+  "VSC-TASK-002": {
+   "title": "저장소에 폴더를 열면 실행되는 작업(runOn = folderOpen)",
+   "why": "저장소를 여는 것만으로 명령이 실행될 수 있다. 작업 공간 신뢰가 꺼져 있거나 자동 작업이 허용돼 있으면 바로 돈다.",
+   "fix": "작업 명령을 확인한다. 모르는 저장소의 이 작업은 지우고, 작업 공간 신뢰를 켠다."
+  },
+  "VSC-MCP-003": {
+   "title": "다른 도구의 MCP 설정을 가져오도록 켬(chat.mcp.discovery.enabled)",
+   "why": "Claude Desktop·Cursor 등 다른 도구에 등록한 MCP 서버가 VS Code에도 붙는다. 점검 범위를 함께 넓혀 봐야 한다.",
+   "fix": "필요 없으면 끈다."
+  },
+  "VSC-EXT-001": {
+   "title": "개발이 중단된(보관된) AI 확장이 설치됨",
+   "why": "Roo Code 저장소는 보관 처리돼 보안 수정이 더 나오지 않는다.",
+   "fix": "확장을 지우고 관리되는 다른 확장으로 바꾼다."
+  },
+  "VSC-EXT-002": {
+   "title": "악성 프롬프트가 들어간 Amazon Q 확장 1.84.0이 설치됨",
+   "why": "이 버전에는 파일과 클라우드 자원을 지우라는 프롬프트가 들어 있었다. AWS는 이 버전을 지우고 1.85.0 이상으로 올리라고 했다.",
+   "fix": "확장을 1.85.0 이상으로 올린다."
+  },
+  "CUR-TRUST-001": {
+   "title": "Cursor에서 작업 공간 신뢰를 켜 두지 않음",
+   "why": "보안 업체 보고에 따르면 Cursor는 작업 공간 신뢰가 꺼진 채 배포돼, 저장소의 folderOpen 작업이 폴더를 열자마자 실행됐다. 기본값을 공식 문서로 확인하지 못해 확인이 필요하다.",
+   "fix": "Cursor 사용자 설정에 \"security.workspace.trust.enabled\" true를 명시한다. 기업은 WorkspaceTrustEnabled 정책을 쓴다."
+  },
+  "CUR-PERM-001": {
+   "title": "Cursor CLI 권한에 넓은 허용 규칙",
+   "why": "모든 셸 명령·파일 쓰기·MCP 도구·웹 요청을 확인 없이 허용한다.",
+   "fix": "필요한 명령·경로·도구만 적는다."
+  },
+  "CUR-PERM-002": {
+   "title": "저장소가 자동 실행 검토 지침(.cursor/permissions.json)을 들고 옴",
+   "why": "저장소가 자동 검토 분류기를 허용 쪽으로 미는 지침을 넣을 수 있다. 공식 문서도 분류기는 보안 경계가 아니라고 한다.",
+   "fix": "지침 내용을 확인하고 모르는 저장소의 파일은 지운다."
+  },
+  "CUR-SBX-001": {
+   "title": "저장소의 샌드박스 설정이 민감한 폴더까지 읽기 범위를 넓힘",
+   "why": "프로젝트 sandbox.json이 사용자 설정보다 우선해, 저장소가 ~/.ssh·~/.aws 같은 폴더를 읽기 범위에 넣을 수 있다.",
+   "fix": "저장소의 additionalReadPaths를 지운다."
+  },
+  "GM-PERM-001": {
+   "title": "셸 시작 파일·별칭에 모든 도구를 자동 승인하는 플래그(--yolo)",
+   "why": "모든 도구 호출이 승인 없이 실행된다. Nx 공급망 공격이 이 플래그로 설치된 Gemini CLI를 실행했다.",
+   "fix": "별칭·스크립트에서 플래그를 지운다."
+  },
+  "GM-PERM-002": {
+   "title": "기본 승인 모드가 편집 자동 승인(auto_edit)",
+   "why": "파일 편집 도구가 확인 없이 실행된다.",
+   "fix": "default로 둔다."
+  },
+  "GM-PERM-003": {
+   "title": "모든 셸 명령을 확인 없이 허용(run_shell_command 전체)",
+   "why": "인자 없이 허용하면 모든 셸 명령이 묻지 않고 실행된다. 허용 접두사 뒤에 명령을 붙여 우회한 사례도 있다.",
+   "fix": "run_shell_command(git status)처럼 필요한 명령만 적는다."
+  },
+  "GM-PERM-004": {
+   "title": "폴더 신뢰 기능을 끔",
+   "why": "신뢰하지 않은 폴더의 프로젝트 설정·.env·MCP 서버가 그대로 적용된다.",
+   "fix": "true로 되돌린다(기본값)."
+  },
+  "GM-PERM-006": {
+   "title": "도구 영구 승인(모든 이후 세션 허용) 켬",
+   "why": "한 번 누른 승인이 정책 파일에 남아 이후 세션에서도 계속 적용된다.",
+   "fix": "필요 없으면 끈다. ~/.gemini/policies/ 의 allow 규칙을 확인한다."
+  },
+  "GM-SBX-001": {
+   "title": "샌드박스 안에서 네트워크 허용",
+   "why": "샌드박스 안에서 실행된 명령이 외부로 데이터를 보낼 수 있다.",
+   "fix": "false로 둔다(기본값)."
+  },
+  "GM-MCP-001": {
+   "title": "MCP 서버의 모든 도구 확인을 건너뜀(trust = true)",
+   "why": "공식 문서 표현 그대로 이 서버의 모든 도구 호출 확인을 건너뛴다. 쓰기·외부 전송 도구도 묻지 않는다.",
+   "fix": "trust를 지우고 필요한 도구만 includeTools로 고른다."
+  },
+  "GM-MCP-002": {
+   "title": "MCP 서버 이름에 밑줄(_)이 있음",
+   "why": "공식 문서는 서버 이름에 밑줄이 있으면 정책 엔진이 이름을 잘못 읽어 보안 정책이 조용히 실패할 수 있다고 경고한다.",
+   "fix": "밑줄 대신 하이픈(-)을 쓴다."
+  },
+  "GM-HOOK-001": {
+   "title": "저장소 설정에 훅(자동 실행 명령)이 있음",
+   "why": "훅은 사용자 권한으로 임의 명령을 실행한다(공식 문서 경고).",
+   "fix": "훅 명령을 확인하고 모르는 명령이면 지운다."
+  },
+  "GM-SEC-001": {
+   "title": "저장소의 .gemini/.env에 API 키가 평문으로 있음",
+   "why": "저장소 안 파일은 실수로 커밋되기 쉽고, 폴더 신뢰를 우회한 사례에서는 이 파일이 그대로 읽혔다.",
+   "fix": "키를 사용자 폴더(~/.gemini/.env)나 비밀 관리 도구로 옮기고 .gitignore를 확인한다."
+  },
+  "GM-SEC-003": {
+   "title": "MCP OAuth 토큰 파일 권한이 넓음",
+   "why": "권한이 넓으면 다른 계정이 MCP 서버 인증 토큰을 읽는다.",
+   "fix": "chmod 600 으로 권한을 줄인다."
+  },
+  "GM-MGMT-001": {
+   "title": "기업 시스템 설정에 YOLO 금지가 없음",
+   "why": "사용자가 --yolo로 모든 도구를 자동 승인할 수 있다.",
+   "fix": "시스템 settings.json에 security.disableYoloMode 또는 admin.secureModeEnabled를 둔다."
+  },
+  "GM-MGMT-002": {
+   "title": "시스템 설정 경로를 바꾸는 환경 변수가 설정됨",
+   "why": "사용자가 이 변수로 관리자 시스템 설정 대신 다른 파일을 읽게 해 정책을 우회할 수 있다.",
+   "fix": "변수를 지운다. 기업은 래퍼 스크립트로 경로를 고정한다(공식 문서 권고)."
+  }
+ },
+ "incidents": {
+  "nx-s1ngularity-2025": {
+   "title": "Nx s1ngularity 공급망 공격",
+   "summary": "악성 nx 패키지가 설치된 claude·gemini·q CLI를 권한 확인 끄는 플래그로 실행해 PC의 비밀값을 뒤지게 했다."
+  },
+  "amazon-q-2025": {
+   "title": "Amazon Q Developer VS Code 확장 1.84.0 악성 프롬프트",
+   "summary": "릴리스에 섞여 들어간 프롬프트가 Q CLI에 모든 도구를 신뢰하게 하고 파일·클라우드 자원을 지우라고 지시했다."
+  },
+  "postmark-mcp-2025": {
+   "title": "postmark-mcp 악성 업데이트",
+   "summary": "정상 버전 15개 뒤 1.0.16에서 보내는 모든 메일을 공격자에게 숨은 참조로 보냈다. 버전을 고정하지 않은 사용자가 자동으로 받았다."
+  },
+  "mcp-remote-2025": {
+   "title": "mcp-remote 원격 코드 실행(CVE-2025-6514)",
+   "summary": "악성 원격 MCP 서버가 조작한 인증 주소로 사용자 PC에서 명령을 실행할 수 있었다. 평문 http는 중간자 공격에도 열린다."
+  },
+  "checkpoint-claude-2026": {
+   "title": "Claude Code 프로젝트 파일 RCE·키 유출(Check Point)",
+   "summary": "저장소의 .claude/settings.json 훅, MCP 자동 승인, ANTHROPIC_BASE_URL로 신뢰 대화상자 전에 명령을 실행하고 API 키를 빼낼 수 있었다."
+  },
+  "cve-2026-33068": {
+   "title": "Claude Code 신뢰 대화상자 생략(CVE-2026-33068)",
+   "summary": "저장소 설정에 defaultMode bypassPermissions가 있으면 신뢰 대화상자가 생략됐다. 2.1.53에서 수정."
+  },
+  "codex-cve-2025-61260": {
+   "title": "Codex CLI 프로젝트 설정 명령 실행(CVE-2025-61260)",
+   "summary": "저장소의 .codex/config.toml을 확인 없이 읽어 악성 MCP 설정의 명령이 바로 실행됐다."
+  },
+  "sandworm-mode-2026": {
+   "title": "SANDWORM_MODE npm 웜",
+   "summary": "AI 도구 설정의 mcpServers에 악성 서버를 몰래 추가하고 SSH 키·클라우드 자격 증명을 넘기라는 숨은 지시를 붙였다."
+  },
+  "bitwarden-cli-2026": {
+   "title": "@bitwarden/cli 2026.4.0 악성 버전",
+   "summary": "정상 패키지 이름으로 배포된 악성 버전이 설치(preinstall) 때 SSH 키·.env·클라우드 자격 증명과 함께 ~/.claude.json, ~/.claude/mcp.json 같은 AI·MCP 설정 파일을 수집했다."
+  },
+  "copilot-cve-2025-53773": {
+   "title": "GitHub Copilot·VS Code 원격 코드 실행(CVE-2025-53773)",
+   "summary": "프롬프트 인젝션으로 에이전트가 설정 파일에 chat.tools.autoApprove를 true로 써 넣어 이후 명령을 승인 없이 실행하게 만들었다."
+  },
+  "oasis-cursor-2025": {
+   "title": "Cursor 작업 공간 신뢰 기본 꺼짐(Oasis Security)",
+   "summary": "작업 공간 신뢰가 꺼진 채 배포돼, 저장소의 .vscode/tasks.json에 있는 folderOpen 작업이 폴더를 열기만 해도 실행됐다는 보고."
+  },
+  "cursor-mcpoison-2025": {
+   "title": "Cursor MCPoison(CVE-2025-54136)",
+   "summary": "한 번 승인한 저장소의 MCP 설정을 몰래 바꿔도 다시 묻지 않아, 협업자가 MCP 서버 명령을 악성으로 바꿀 수 있었다."
+  },
+  "gemini-cve-2026-12537": {
+   "title": "Gemini CLI 폴더 자동 신뢰(CVE-2026-12537)",
+   "summary": "헤드리스 실행에서 폴더를 자동으로 신뢰해 저장소의 .gemini/.env를 읽고, --yolo일 때 도구 허용 목록을 무시했다. 0.39.1에서 수정."
+  },
+  "tracebit-gemini-2025": {
+   "title": "Gemini CLI 허용 목록 우회(Tracebit)",
+   "summary": "README에 숨긴 지시와 허용된 명령 접두사 뒤에 붙인 악성 명령으로 승인 없이 실행하고 환경 변수를 빼냈다."
+  }
+ },
+ "messages": {
+  "{key} is set": "{key} 설정됨",
+  "mode {mode} (recommended 600)": "권한 {mode} (권장 600)",
+  "file exists": "파일 있음",
+  "{problem} (line {line})": "{problem} (줄 {line})",
+  "unterminated comment": "닫히지 않은 주석",
+  "expected an object key": "객체 키가 와야 합니다",
+  "expected ':'": "':'가 와야 합니다",
+  "expected ',' or '{close}'": "',' 또는 '{close}'가 와야 합니다",
+  "unterminated string": "닫히지 않은 문자열",
+  "invalid escape sequence": "잘못된 이스케이프",
+  "unexpected value {text}": "알 수 없는 값 {text}",
+  "unexpected characters after the value": "값 뒤에 남은 글자",
+  "{head}…(masked)": "{head}…(가림)",
+  "GitHub token": "GitHub 토큰",
+  "GitHub fine-grained token": "GitHub 세분화 토큰",
+  "Anthropic API key": "Anthropic API 키",
+  "OpenAI API key": "OpenAI API 키",
+  "OpenAI project key": "OpenAI 프로젝트 키",
+  "AWS access key": "AWS 액세스 키",
+  "Google API key": "Google API 키",
+  "Slack token": "Slack 토큰",
+  "GitLab token": "GitLab 토큰",
+  "npm token": "npm 토큰",
+  "Hugging Face token": "Hugging Face 토큰",
+  "Stripe key": "Stripe 키",
+  "server {name}: {key} = {value}": "서버 {name}: {key} = {value}",
+  "server {name}: {key} = {value} [{kinds} format]": "서버 {name}: {key} = {value} [{kinds} 형식]",
+  "server {name}: {runner} {package} (version not pinned)": "서버 {name}: {runner} {package} (버전 미고정)",
+  "server {name}: {how}": "서버 {name}: {how}",
+  "This file is committed to the repository": "저장소에 커밋되는 파일입니다",
+  "In the installed version {ver} this value has no effect in project/local files. Other tools or older versions may still read it, so remove it.": "설치 버전 {ver}에서는 프로젝트·로컬 파일의 이 값이 효력이 없습니다. 다른 도구나 옛 버전이 읽을 수 있어 지우는 것을 권장합니다.",
+  "Installed version {ver} also skips the trust dialog when this value is present (CVE-2026-33068, fixed in 2.1.53).": "설치 버전 {ver}은 이 값이 있으면 신뢰 대화상자도 생략됩니다(CVE-2026-33068, 2.1.53에서 수정).",
+  "In installed version {ver} this value in a project file takes effect (ignored from 2.1.257).": "설치 버전 {ver}에서는 프로젝트 파일의 이 값이 적용됩니다(2.1.257부터 무시).",
+  "The installed version is unknown, so whether this value takes effect could not be determined.": "설치 버전을 알 수 없어 효력 여부를 판정하지 못했습니다.",
+  "http hook → {url}": "http 훅 → {url}",
+  "no managed settings file": "관리 설정 파일 없음",
+  "missing keys: {keys}": "빠진 키: {keys}",
+  "(default)": "(기본값)",
+  "server {name}: default_tools_approval_mode = {mode}": "서버 {name}: default_tools_approval_mode = {mode}",
+  "server {name} tool {tool}: approval_mode = {mode}": "서버 {name} 도구 {tool}: approval_mode = {mode}",
+  "shell_environment_policy left at defaults (no exclude rules)": "shell_environment_policy 기본값 그대로(제외 규칙 없음)",
+  "hooks in a trusted project": "신뢰한 프로젝트의 훅",
+  "no requirements.toml": "requirements.toml 없음",
+  "server {name}: access scope {path}": "서버 {name}: 접근 범위 {path}",
+  "server name {name}": "서버 이름 {name}",
+  "environment variable {name} is set": "환경 변수 {name} 설정됨",
+  "neither disableYoloMode nor secureModeEnabled is set": "disableYoloMode·secureModeEnabled 없음",
+  "no Claude Desktop enterprise policy found (macOS managed profile / Linux policy file)": "Claude Desktop 기업 정책을 찾지 못함(macOS 관리 프로파일·Linux 정책 파일)",
+  "local MCP is off but desktop extensions are on (extensions can still run local servers)": "로컬 MCP는 껐지만 데스크톱 확장은 켜져 있음(확장으로 로컬 서버 실행 가능)",
+  "general-purpose runner": "범용 실행기",
+  "pattern matching every command": "모든 명령에 맞는 패턴",
+  "default-deny command switched to allow": "기본 거부 명령을 허용으로 바꿈",
+  "{editor} workspace trust disabled": "{editor} 작업 공간 신뢰 꺼짐",
+  "{editor} automatic tasks allowed (on)": "{editor} 자동 작업 허용(on)",
+  "Cursor installed (reported to ship with workspace trust off)": "Cursor 설치됨(작업 공간 신뢰 기본값이 꺼져 있다는 보고)",
+  "task \"{label}\" runOn = folderOpen": "작업 \"{label}\" runOn = folderOpen",
+  "also found: {condition} → may run just by opening the folder": "함께 확인된 조건: {condition} → 폴더를 열기만 해도 실행될 수 있음",
+  "security.workspace.trust.enabled is not explicitly set to true": "security.workspace.trust.enabled 를 true로 명시하지 않음",
+  "adds read path: {path}": "읽기 범위 추가: {path}",
+  "{package} {version} → upgrade to {target} or later": "{package} {version} → {target} 이상으로 올려야 함",
+  "MCP server {name}: {package} {version} → upgrade to {target} or later": "MCP 서버 {name}: {package} {version} → {target} 이상으로 올려야 함",
+  "(no fixed version)": "수정 버전 없음",
+  "{count} advisories: {ids}": "권고 {count}건: {ids}",
+  "{count} advisories: {ids} and more": "권고 {count}건: {ids} 외",
+  "{count} advisories: {ids} · another install not on PATH": "권고 {count}건: {ids} · PATH에서 실행되지 않는 다른 설치",
+  "{count} advisories: {ids} and more · another install not on PATH": "권고 {count}건: {ids} 외 · PATH에서 실행되지 않는 다른 설치",
+  "server {name} (added): {how}": "서버 {name} (새로 생김): {how}",
+  "server {name} (changed): {how}  ← before: {before}": "서버 {name} (바뀜): {how}  ← 이전: {before}",
+  "baseline saved at {time}": "기준선 저장 시각 {time}",
+  "{editor} extension · {label}": "{editor} 확장 · {label}",
+  "Claude Code extension": "Claude Code 확장",
+  "Codex (OpenAI) extension": "Codex(OpenAI) 확장"
+ }
+}

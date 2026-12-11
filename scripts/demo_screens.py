@@ -17,6 +17,7 @@ sys.path.insert(0, str(ROOT / "tests"))
 from conftest import make_risky, scan  # noqa: E402
 from ai_tool_audit import baseline  # noqa: E402
 from ai_tool_audit.engine import load_incidents, load_rules  # noqa: E402
+from ai_tool_audit.i18n import render, ui  # noqa: E402
 from ai_tool_audit.report import terminal  # noqa: E402
 from ai_tool_audit.report.ledger import html as to_html  # noqa: E402
 
@@ -80,13 +81,13 @@ def main(out: Path) -> None:
     ctx2, _ = scan(home, proj)
     base = baseline.load(ctx2)
     diff = baseline.diff(ctx2, base)
-    from ai_tool_audit.cli import S
     for lang, title in (("ko", "터미널"), ("en", "Terminal")):
-        t = S[lang]
+        t = ui(lang, "cli")
         bl = [t["bl_cmp"].format(t=base["saved_at"])]
         for kind in ("added", "changed", "removed"):
             for s in diff[kind]:
-                bl.append(f"  [{t[kind]}] {s['name']} ({s['file']}): {s['how']}" + (f"  ← {t['before']}: {s['before']}" if kind == "changed" else ""))
+                bl.append(f"  [{t[kind]}] {s['name']} ({s['file']}): {render(s['how'], lang)}"
+                          + (f"  ← {t['before']}: {s['before']}" if kind == "changed" else ""))
         (out / f"baseline_{lang}.html").write_text(page(f"ai-tool-audit baseline diff --lang {lang}", "\n".join(bl),
                                                         f"{title} — ai-tool-audit baseline diff"), encoding="utf-8")
     print(f"발견 {len(findings)}건 → {out}")

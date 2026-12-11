@@ -5,10 +5,14 @@ VS Code·Cursor 설정은 주석(//, /* */)과 끝 쉼표를 허용하는 JSONC�
 """
 from __future__ import annotations
 
+from .i18n import L
+
 
 class JsoncError(ValueError):
     def __init__(self, msg: str, line: int):
-        super().__init__(f"{msg} (줄 {line})")
+        # .message is the translatable form (shown in reports); str(error) is its English text.
+        self.message = L("{problem} (line {line})", problem=msg, line=line)
+        super().__init__(str(self.message))
         self.line = line
 
 
@@ -42,7 +46,7 @@ class _Parser:
             elif s.startswith("/*", self.i):
                 end = s.find("*/", self.i + 2)
                 if end < 0:
-                    raise JsoncError("닫히지 않은 주석", self.line)
+                    raise JsoncError(L("unterminated comment"), self.line)
                 self._advance(end + 2 - self.i)
             else:
                 break
@@ -72,12 +76,12 @@ class _Parser:
                 self._advance()
                 return out
             if self._peek() != '"':
-                raise JsoncError("객체 키가 와야 합니다", self.line)
+                raise JsoncError(L("expected an object key"), self.line)
             key_line = self.line
             key = self._string()
             self._ws()
             if self._peek() != ":":
-                raise JsoncError("':'가 와야 합니다", self.line)
+                raise JsoncError(L("expected ':'"), self.line)
             self._advance()
             child = f"{ptr}/{escape_pointer_token(key)}"
             out[key] = self.value(child)
@@ -89,7 +93,7 @@ class _Parser:
             elif c == "}":
                 continue
             else:
-                raise JsoncError("',' 또는 '}'가 와야 합니다", self.line)
+                raise JsoncError(L("expected ',' or '{close}'", close="}"), self.line)
 
     def _array(self, ptr: str) -> list:
         self._advance()  # [
@@ -107,7 +111,7 @@ class _Parser:
             elif c == "]":
                 continue
             else:
-                raise JsoncError("',' 또는 ']'가 와야 합니다", self.line)
+                raise JsoncError(L("expected ',' or '{close}'", close="]"), self.line)
 
     def _string(self) -> str:
         s = self.s
@@ -115,7 +119,7 @@ class _Parser:
         buf = []
         while True:
             if self.i >= len(s):
-                raise JsoncError("닫히지 않은 문자열", self.line)
+                raise JsoncError(L("unterminated string"), self.line)
             c = s[self.i]
             if c == '"':
                 self._advance()
@@ -136,7 +140,7 @@ class _Parser:
                         self.i += 6
                     buf.append(chr(code))
                 else:
-                    raise JsoncError("잘못된 이스케이프", self.line)
+                    raise JsoncError(L("invalid escape sequence"), self.line)
             else:
                 if c == "\n":
                     self.line += 1
@@ -154,7 +158,7 @@ class _Parser:
             j += 1
         tok = s[self.i : j]
         if not tok:
-            raise JsoncError(f"알 수 없는 값 {s[self.i:self.i+10]!r}", self.line)
+            raise JsoncError(L("unexpected value {text}", text=repr(s[self.i:self.i+10])), self.line)
         self.i = j
         try:
             return int(tok)
@@ -168,5 +172,5 @@ def loads(text: str) -> tuple[object, dict[str, int]]:
     val = p.value("")
     p._ws()
     if p.i < len(p.s):
-        raise JsoncError("값 뒤에 남은 글자", p.line)
+        raise JsoncError(L("unexpected characters after the value"), p.line)
     return val, p.lines

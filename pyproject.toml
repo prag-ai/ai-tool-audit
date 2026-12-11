@@ -1,7 +1,7 @@
 [project]
 name = "ai-tool-audit"
-version = "0.2.1"
-description = "개발자 PC의 AI 도구(Claude Code·Codex·Gemini CLI·VS Code·Cursor·MCP) 설정을 읽기 전용으로 점검하는 도구"
+version = "0.3.0"
+description = "Read-only audit of AI coding tool settings on developer machines (Claude Code, Codex, Gemini CLI, VS Code, Cursor, MCP)"
 readme = "README.md"
 requires-python = ">=3.11"
 license = "Apache-2.0"
@@ -13,6 +13,7 @@ classifiers = [
   "Intended Audience :: Developers",
   "Intended Audience :: System Administrators",
   "License :: OSI Approved :: Apache Software License",
+  "Natural Language :: English",
   "Natural Language :: Korean",
   "Operating System :: MacOS",
   "Operating System :: POSIX :: Linux",

@@ -7,6 +7,7 @@ from __future__ import annotations
 
 from pathlib import Path
 
+from ..i18n import L
 from ..model import Context, Tool
 from .common import extension_dirs, mac_app_version
 
@@ -20,8 +21,8 @@ EDITORS = {
 AI_EXTENSIONS = {
     "github.copilot": "GitHub Copilot", "github.copilot-chat": "GitHub Copilot Chat",
     "saoudrizwan.claude-dev": "Cline", "rooveterinaryinc.roo-cline": "Roo Code",
-    "continue.continue": "Continue", "anthropic.claude-code": "Claude Code 확장",
-    "openai.chatgpt": "Codex(OpenAI) 확장", "amazonwebservices.amazon-q-vscode": "Amazon Q",
+    "continue.continue": "Continue", "anthropic.claude-code": L("Claude Code extension"),
+    "openai.chatgpt": L("Codex (OpenAI) extension"), "amazonwebservices.amazon-q-vscode": "Amazon Q",
     "google.geminicodeassist": "Gemini Code Assist",
 }
 
@@ -82,7 +83,5 @@ def discover(ctx: Context) -> None:
                 if ext_id not in latest or versions.lt(latest[ext_id][0], ver):
                     latest[ext_id] = (ver, path)
         for ext_id, (ver, path) in sorted(latest.items()):
-            from ..i18n import L
-            label = AI_EXTENSIONS[ext_id]
-            label_en = {"Claude Code 확장": "Claude Code extension", "Codex(OpenAI) 확장": "Codex (OpenAI) extension"}.get(label, label)
-            ctx.tools.append(Tool(f"{tool}-ext:{ext_id}", L(f"{name} 확장 · {label}", f"{name} extension · {label_en}"), ver, path))
+            ctx.tools.append(Tool(f"{tool}-ext:{ext_id}", L("{editor} extension · {label}", editor=name, label=AI_EXTENSIONS[ext_id]),
+                                  ver, path))

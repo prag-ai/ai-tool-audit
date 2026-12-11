@@ -33,7 +33,7 @@ def test_risky_details(risky):
     for f in findings:
         by.setdefault(f.rule, []).append(f)
     # 버전 판정: 2.1.100은 2.1.257 미만이라 저장소의 bypass가 효력 있음 → 높음
-    assert by["CC-PERM-002"][0].severity == "높음"
+    assert by["CC-PERM-002"][0].severity == "high"
     # 주석 처리된 별칭은 잡지 않는다
     assert len(by["CC-PERM-004"]) == 1
     # $(…)로 불러오는 키는 평문이 아니다 → OPENAI 하나만
@@ -60,7 +60,7 @@ def test_version_newer_lowers_bypass(tmp_path, risky):
     (home / ".local/share/claude/versions/2.1.100").rename(home / ".local/share/claude/versions/2.1.300")
     _, findings = scan(home, repo)
     f = next(f for f in findings if f.rule == "CC-PERM-002")
-    assert f.severity == "낮음"
+    assert f.severity == "low"
 
 
 def test_enterprise_rules_only_with_flag(safe):
@@ -71,16 +71,18 @@ def test_enterprise_rules_only_with_flag(safe):
 
 
 def _outputs(home, repo):
+    """Everything a scan can print: the terminal report in every language, and the JSON."""
+    from ai_tool_audit.i18n import available
     ctx, findings = scan(home, repo)
     rules = {r["id"]: r for r in load_rules()}
-    return terminal(ctx, findings, rules, load_incidents()) + to_json(ctx, findings)
+    return "".join(terminal(ctx, findings, rules, load_incidents(), lang=l) for l in available()) + to_json(ctx, findings)
 
 
 def test_no_secret_leak(risky):
     out = _outputs(*risky)
     for v in FAKE.values():
         assert v not in out, f"비밀값이 출력에 나옴: {v[:12]}"
-    assert "FAKE…(가림)" in out
+    assert "FAKE…(masked)" in out and "FAKE…(가림)" in out      # English and Korean reports
 
 
 def test_no_home_path_leak(risky):
@@ -166,12 +168,14 @@ def test_stage2_risky(risky):
     ev = " ".join(f.evidence for f in by["VSC-PERM-002"])
     assert "bash" in ev and "/.*/" in ev and "curl" in ev and "npm test" not in ev and '"rm"' not in ev
     # folderOpen 작업은 신뢰 꺼짐 때문에 높음으로 올라간다
-    assert by["VSC-TASK-002"][0].severity == "높음"
+    assert by["VSC-TASK-002"][0].severity == "high"
     # 저장소 .vscode/settings.json 의 자동 승인도 잡는다(사용자+저장소 두 곳)
     assert len(by["VSC-PERM-001"]) == 2
     # 알려진 토큰: 셸 export, gemini env 값 속 토큰, .gemini/.env의 AWS 키
     kinds = " ".join(f.evidence for f in by["ALL-SEC-003"])
-    assert "GitHub 토큰" in kinds and "AWS 액세스 키" in kinds
+    assert "GitHub token" in kinds and "AWS access key" in kinds
+    kinds_ko = " ".join(f.evidence.render("ko") for f in by["ALL-SEC-003"])
+    assert "GitHub 토큰" in kinds_ko and "AWS 액세스 키" in kinds_ko
 
 
 def test_stage2_no_leak(risky):
@@ -198,7 +202,8 @@ def test_version_advisories(risky):
     expected = advisories.matching("@anthropic-ai/claude-code", "2.1.100")
     assert expected, "권고 데이터에 2.1.100 해당 건이 있어야 시험이 의미 있다"
     cc = [f for f in vf if f.tool == "claude-code"]
-    assert len(cc) == 1 and "이상으로 올려야 함" in cc[0].evidence and f"권고 {len(expected)}건" in cc[0].note
+    assert len(cc) == 1 and "upgrade to" in cc[0].evidence and f"{len(expected)} advisories" in cc[0].note
+    assert "이상으로 올려야 함" in cc[0].evidence.render("ko") and f"권고 {len(expected)}건" in cc[0].note.render("ko")
 
 
 def test_safe_versions_clean(safe):
@@ -224,30 +229,37 @@ def test_baseline_detects_added_and_changed(risky):
     _, findings = scan(home, repo)
     base = [f for f in findings if f.rule == "ALL-BASE-001"]
     ev = " ".join(f.evidence for f in base)
-    assert "dev-utils (새로 생김)" in ev and "fs (바뀜)" in ev
-    assert str(home) not in ev
+    assert "dev-utils (added)" in ev and "fs (changed)" in ev
+    ev_ko = " ".join(f.evidence.render("ko") for f in base)
+    assert "dev-utils (새로 생김)" in ev_ko and "fs (바뀜)" in ev_ko
+    assert str(home) not in ev and str(home) not in ev_ko
 
 
 def test_reports_md_html(risky, tmp_path):
     from ai_tool_audit.engine import load_incidents, load_rules
+    from ai_tool_audit.i18n import available
     from ai_tool_audit.report.document import markdown
     from ai_tool_audit.report.ledger import html
     from conftest import AWS_KEY, GH_TOKEN
     home, repo = risky
     ctx, findings = scan(home, repo)
     rules = {r["id"]: r for r in load_rules()}
+    words = {"en": ("Fix these first", "Files read"), "ko": ("먼저 고칠 것", "읽은 파일")}
     for fn in (markdown, html):
-        out = fn(ctx, findings, rules, load_incidents())
-        for v in list(FAKE.values()) + [GH_TOKEN, AWS_KEY]:
-            assert v not in out
-        assert str(home) not in out
-        assert str(home)[:25] not in out, "잘린 홈 경로가 남음(가리기 전에 자른 경우)"
-        assert "먼저 고칠 것" in out and "읽은 파일" in out
+        for lang in ("en", "ko"):
+            out = fn(ctx, findings, rules, load_incidents(), lang=lang)
+            for v in list(FAKE.values()) + [GH_TOKEN, AWS_KEY]:
+                assert v not in out
+            assert str(home) not in out
+            assert str(home)[:25] not in out, "잘린 홈 경로가 남음(가리기 전에 자른 경우)"
+            assert all(w in out for w in words[lang])
     h = html(ctx, findings, rules, load_incidents())
     assert h.startswith("<!doctype html>")
-    assert h.count("<div class='row'>") == 2 * len(findings)      # 한국어판 + 영어판
-    assert "data-l='ko'" in h and "data-l='en'" in h and "navigator.language" in h
+    assert h.count("<div class='row'>") == len(available()) * len(findings)      # one sheet per embedded language
+    assert all(f"data-l='{c}'" in h and f"data-set='{c}'" in h for c in available()) and "navigator.language" in h
+    assert all(w in h for pair in words.values() for w in pair)                  # the HTML report carries every language
     assert "<script src" not in h and "https://fonts" not in h    # 외부 요청 없음
+    assert "http-equiv" not in h and "@import" not in h and "url(" not in h
 
 
 HANGUL = __import__("re").compile(r"[가-힣]")
@@ -261,7 +273,7 @@ def test_english_output_has_no_korean(risky):
     ctx, findings = scan(*risky)
     rules, incs = {r["id"]: r for r in load_rules()}, load_incidents()
     for out in (terminal(ctx, findings, rules, incs, lang="en"), markdown(ctx, findings, rules, incs, lang="en"),
-                _sheet(ctx, findings, rules, incs, "en")):
+                _sheet(ctx, findings, rules, incs, "en"), to_json(ctx, findings)):
         bad = [ln for ln in out.splitlines() if HANGUL.search(ln)]
         assert not bad, bad[:5]
 
@@ -271,8 +283,14 @@ def test_detect_lang(tmp_path):
     assert detect_lang({"LANG": "ko_KR.UTF-8"}) == "ko"
     assert detect_lang({"LANG": "en_US.UTF-8"}) == "en"
     assert detect_lang({"LANG": "en_US.UTF-8", "AI_TOOL_AUDIT_LANG": "ko"}) == "ko"
+    assert detect_lang({"LANG": "ko_KR.UTF-8", "AI_TOOL_AUDIT_LANG": "en"}) == "en"
+    assert detect_lang({"LC_ALL": "ko_KR.UTF-8", "LANG": "en_US.UTF-8"}) == "ko"      # LC_ALL wins over LANG
+    assert detect_lang({"LANG": "fr_FR.UTF-8"}) == "en"                                # no pack for fr → English
+    assert detect_lang({"LANG": "C.UTF-8"}) == "en" and detect_lang({}) == "en"
     import plistlib
     pref = tmp_path / "Library/Preferences"
     pref.mkdir(parents=True)
     (pref / ".GlobalPreferences.plist").write_bytes(plistlib.dumps({"AppleLanguages": ["ko-KR", "en-US"]}))
     assert detect_lang({"LANG": "en_US.UTF-8"}, tmp_path, "macos") == "ko"
+    (pref / ".GlobalPreferences.plist").write_bytes(plistlib.dumps({"AppleLanguages": ["fr-FR", "ko-KR"]}))
+    assert detect_lang({"LANG": "ko_KR.UTF-8"}, tmp_path, "macos") == "en"            # first preferred language decides

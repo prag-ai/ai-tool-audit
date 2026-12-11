@@ -11,7 +11,7 @@ from .discover import claude_code, codex
 from .jsonc import escape_pointer_token
 from .model import ConfigDoc, Context, Finding
 from .redact import mask
-from .i18n import L
+from .i18n import L, Msg, cat, has_secret
 
 
 def load_rules() -> list[dict]:
@@ -51,9 +51,8 @@ def _last(ptr: str) -> str:
 
 
 def short(value, limit: int = 80) -> str:
-    from .i18n import Msg
     if isinstance(value, Msg):
-        return Msg(short(str(value), limit), short(value.en, limit))
+        return value.short(limit)
     s = json.dumps(value, ensure_ascii=False) if not isinstance(value, str) else value
     return s if len(s) <= limit else s[: limit - 1] + "…"
 
@@ -90,7 +89,7 @@ def target_docs(rule: dict, ctx: Context) -> list[ConfigDoc]:
 
 def finding(rule: dict, **kw) -> Finding:
     return Finding(rule=rule["id"], severity=kw.pop("severity", rule["severity"]),
-                   status=kw.pop("status", rule.get("status", "확정")), tool=kw.pop("tool", rule["tool"]),
+                   status=kw.pop("status", rule.get("status", "confirmed")), tool=kw.pop("tool", rule["tool"]),
                    title=rule["title"], **kw)
 
 
@@ -109,7 +108,7 @@ def run_rule(rule: dict, ctx: Context) -> list[Finding]:
                     out.append(finding(rule, tool=doc.tool, path=doc.path, line=doc.line_of(ptr), pointer=ptr,
                                        evidence=f"{_last(ptr)} = {short(val)}"))
                 elif t == "present" and val not in (None, "", [], {}):
-                    ev = L(f"{_last(ptr)} 설정됨", f"{_last(ptr)} is set")
+                    ev = L("{key} is set", key=_last(ptr))
                     out.append(finding(rule, tool=doc.tool, path=doc.path, line=doc.line_of(ptr), pointer=ptr, evidence=ev))
                 elif t == "list_match" and isinstance(val, list):
                     for i, item in enumerate(val):
@@ -130,13 +129,13 @@ def run_rule(rule: dict, ctx: Context) -> list[Finding]:
             except OSError:
                 continue
             if mode & 0o077:
-                out.append(finding(rule, path=p, evidence=L(f"권한 {oct(mode)[2:]} (권장 600)", f"mode {oct(mode)[2:]} (recommended 600)")))
+                out.append(finding(rule, path=p, evidence=L("mode {mode} (recommended 600)", mode=oct(mode)[2:])))
 
     elif t == "file_exists":
         for tpl in det["paths"]:
             p = expand(ctx, tpl)
             if p.exists():
-                out.append(finding(rule, path=p, evidence=L("파일 있음", "file exists")))
+                out.append(finding(rule, path=p, evidence=L("file exists")))
 
     elif t == "shell_regex":
         rx = re.compile(det["regex"])
@@ -148,8 +147,7 @@ def run_rule(rule: dict, ctx: Context) -> list[Finding]:
                 if m:
                     ev = det.get("evidence") or m.group(0)
                     if det.get("secret"):
-                        mk = mask(m.group('value'))
-                        ev = L(f"{m.group('name')}={mk}", f"{m.group('name')}={mk.en}")
+                        ev = cat(m.group('name'), "=", mask(m.group('value')))
                     out.append(finding(rule, path=path, line=n, evidence=short(ev)))
 
     elif t == "check":
@@ -157,7 +155,7 @@ def run_rule(rule: dict, ctx: Context) -> list[Finding]:
         out += CHECKS[det["name"]](rule, ctx)
 
     else:
-        raise ValueError(f"알 수 없는 detect.type: {t}")
+        raise ValueError(f"unknown detect.type: {t}")
     return out
 
 
@@ -167,7 +165,7 @@ def run_all(ctx: Context, rules: list[dict] | None = None) -> list[Finding]:
     for r in rules:
         findings += run_rule(r, ctx)
     # 알려진 토큰 형식 규칙(ALL-SEC-003)은 다른 비밀값 규칙이 이미 잡은 줄이면 뺀다
-    secret_lines = {(str(f.path), f.line) for f in findings if f.rule != "ALL-SEC-003" and "가림" in (f.evidence or "")}
+    secret_lines = {(str(f.path), f.line) for f in findings if f.rule != "ALL-SEC-003" and has_secret(f.evidence)}
     findings = [f for f in findings if not (f.rule == "ALL-SEC-003" and (str(f.path), f.line) in secret_lines)]
     # 같은 위치·같은 규칙 중복 제거
     seen, uniq = set(), []

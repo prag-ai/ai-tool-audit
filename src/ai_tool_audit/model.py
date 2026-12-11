@@ -11,7 +11,7 @@ from typing import Any
 
 from . import jsonc
 
-SEVERITIES = ["높음", "중간", "낮음", "정보"]
+SEVERITIES = ["high", "medium", "low", "info"]
 
 
 @dataclass
@@ -139,7 +139,7 @@ class Context:
             elif fmt == "text":
                 doc.data = text
         except (ValueError, tomllib.TOMLDecodeError) as e:
-            doc.error = str(e)
+            doc.error = getattr(e, "message", None) or str(e)     # a jsonc error carries a translatable message
         self.docs.append(doc)
         return doc
 
